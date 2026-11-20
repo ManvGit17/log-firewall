@@ -1,0 +1,6 @@
+{
+  "usd": 0,
+  "set_by": "user",
+  "date": "2026-11-20",
+  "note": "Free compute only (local Ollama and Kaggle). The harness refuses non-Ollama models while usd is 0."
+}
