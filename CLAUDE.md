@@ -9,7 +9,8 @@ The full plan is in `PLAN.md`. This file holds the rules for working on it.
 - Pace: as fast as possible without compromising quality; small cuts to optional extras are acceptable. The repo stays private until the paper is submitted.
 
 ## Things only the user does
-- Creating GitHub repositories, pushing, publishing to PyPI, or posting anywhere. The user's account is ManvGit17. Never do any of these.
+- Creating GitHub repositories, publishing to PyPI, or posting anywhere. The user's account is ManvGit17. Never do any of these.
+- **Pushing:** only when the user asks for it in the current conversation (first done 2026-11-20). Push to `origin` (`ManvGit17/log-firewall`, private until the paper is submitted). Never force-push or rewrite pushed history. Commits in this repo use the GitHub noreply address (repo-local `user.email`), because GitHub's email privacy setting rejects pushes that would expose the real address.
 - Running Kaggle notebooks for model training. Claude prepares them; the user runs them.
 
 ## Safety of the test setup
