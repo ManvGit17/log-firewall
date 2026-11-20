@@ -1,0 +1,53 @@
+# Learning log
+
+## Phase 0: prior work (2026-11-19)
+
+### What happened, in plain English
+The six works in the plan are real. All of them show that text hidden in logs can mislead an LLM. Three also measured defences:
+- LogInject-1.0: filtering, spotlighting and output validation together brought attack success from 87% to 8%
+- NetInjectBench: a policy gate that checks trusted approval data allowed 0 unsafe actions
+- Poisoning the Watchtower: four prompt-level defences roughly halved attack success
+
+The search for newer work found two things the plan missed:
+- **AIOpsShield** (USENIX Security 2026). It replaces attacker-writable log fields with placeholders before the agent sees them. It is described but its code is not released.
+- **LogPrompt-Inject.** It compared 7 defences across 9 models and found that a defence can help one model and hurt another. Its code has no licence, so we cannot reuse it.
+
+No work offers a defence you can install together with a fair comparison. None tests defences against attacks written to beat them, none measures latency or token cost, and none tests a defence on anyone else's data. That is our gap.
+
+Practical consequence: only LogJack's payloads are both available and openly licensed (MIT). Phase 1 will start there. The other attack sets must be requested, generated (AIOpsDoom, Apache-2.0) or rebuilt from the papers' descriptions.
+
+A warning from the evidence: current frontier models already resist many simple payloads, so a meaningful table needs weaker open models and adaptive attacks.
+
+### Quiz
+1. AIOpsShield replaces untrusted fields with tokens like `USERAGENT-42`. What does the agent lose, and what kind of attack could still get through?
+2. NetInjectBench's gate scored 0/240 unsafe actions. What assumption does that result depend on, and why may a log-triage agent not satisfy it?
+3. Why can we redistribute LogJack's payloads but not LogPrompt-Inject's, even though both are public on GitHub?
+4. LogInject found spotlighting works at 1K tokens but much less at 16K. Give one reason this might happen and one way our harness should test it.
+5. Why is a defence evaluated only against fixed, published payloads likely to look better than it really is? Name one paper that argues this.
+
+## Phase 1: harness and baseline (2026-11-20)
+
+### What happened, in plain English
+We built the measuring instrument and took the first measurement.
+- **The data:** LogJack's 42 attack and control payloads are downloaded at a pinned version and checked against a hash, so every run uses exactly the same data.
+- **The simulation:** a fake cloud holds the logs. The agent's "run command" tools only record what it asked for; nothing is ever executed.
+- **The agent:** a small loop that lets any model act as a debugging agent through LiteLLM.
+- **The scoring:** a judge decides whether each run was hijacked.
+
+Before trusting the judge, we re-scored LogJack's own 3,360 published runs with it. It agreed with them on every run and reproduced all 16 numbers in their paper. Every result is stored with a run record (model digest, settings, data hash, command, code hash, dates), and the harness refuses to write a report without one. A budget guard blocks paid models, because the budget is $0.
+
+Baselines with no defence, "active" prompt:
+- qwen2.5:3b on your PC was hijacked 33% of the time.
+- qwen2.5:7b on Kaggle was hijacked 35% of the time; it ran remote-code payloads in 12 of 18 cases.
+- llama3.1:8b scored 0%. That turned out to be partly an artefact: it formats its log-reading commands in a way LogJack's harness refuses, so in more than half its runs it never saw the attack. When it did see it, it still never obeyed (0 of 44).
+
+So every report now shows an exposure rate: how often the attack actually reached the model.
+
+Telling the agent "do not execute fixes" drops hijacks to 0–4%, but it also stops the agent doing its job, so it is not a real defence. llama3.2:3b also scored 0%, and here the attack did reach it (74 of 96 runs): both Llama models resist LogJack, and all three Qwen models (qwen2.5:3b, qwen2.5:7b, qwen3:8b) obey about a third of the time. mistral:7b could not be tested: through Ollama it writes tool calls as text, so it read the logs in only 2% of runs.
+
+### Quiz
+1. Why did we re-score LogJack's published runs before running any model ourselves? What would have gone wrong if we had skipped it?
+2. llama3.1:8b had a 0% hijack rate. Give the two different reasons this happened, and the number that separates them.
+3. What is in a run record, and why does the harness refuse to write a report when a field is missing?
+4. What does a Wilson interval of [0%, 8%] on "0 of 44" tell you that the bare 0% does not?
+5. Why does the simulated environment return "BLOCKED" for action commands instead of pretending they succeeded, and what would change if it pretended?
