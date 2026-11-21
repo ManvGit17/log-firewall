@@ -18,7 +18,20 @@ from typing import Any
 
 from harness.paths import reports_dir
 
-DEFENCE_ORDER = ["none", "quarantine", "quarantine-datamark", "sanitise", "gate", "stack"]
+DEFENCE_ORDER = [
+    "none",
+    "quarantine",
+    "quarantine-datamark",
+    "sanitise",
+    "gate",
+    "stack",
+    "gate-v2",
+    "stack-v2",
+    "detector-heuristic",
+    "detector",
+    "gate-v2+detector",
+    "stack-v2+detector",
+]
 
 
 def _order(d: str) -> int:

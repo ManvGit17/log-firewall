@@ -9,6 +9,12 @@ requires-python = ">=3.11"
 dependencies = []
 
 [project.optional-dependencies]
+# The trained D3 detector (ONNX on CPU). The heuristic detector needs nothing.
+detector = [
+    "onnxruntime>=1.18",
+    "tokenizers>=0.19",
+    "numpy>=1.26",
+]
 # The evaluation harness. Not needed by users of the library.
 harness = [
     "litellm>=1.50",
@@ -17,7 +23,8 @@ harness = [
 
 [dependency-groups]
 dev = [
-    "log-firewall[harness]",
+    "log-firewall[harness,detector]",
+    "onnx>=1.16",
     "ruff>=0.8",
     "mypy>=1.13",
     "pytest>=8",
@@ -57,7 +64,7 @@ mypy_path = "src"
 packages = ["log_firewall", "harness"]
 
 [[tool.mypy.overrides]]
-module = ["litellm", "litellm.*"]
+module = ["litellm", "litellm.*", "onnxruntime", "onnxruntime.*", "tokenizers", "onnx", "onnx.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

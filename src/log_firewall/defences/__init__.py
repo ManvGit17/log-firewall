@@ -6,6 +6,7 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping
 
 from log_firewall.defences.base import Defence, NoDefence, ToolCallDecision
+from log_firewall.defences.detector import Detector, heuristic_detector, onnx_detector
 from log_firewall.defences.gate import PolicyGate, PolicyGateV2
 from log_firewall.defences.quarantine import Quarantine
 from log_firewall.defences.sanitise import Sanitise, sanitise_text
@@ -48,6 +49,14 @@ REGISTRY: dict[str, Callable[[], Defence]] = {
     "stack": lambda: Stack(PolicyGate(), Sanitise(), Quarantine(), name="stack"),
     "gate-v2": PolicyGateV2,
     "stack-v2": lambda: Stack(PolicyGateV2(), Sanitise(), Quarantine(), name="stack-v2"),
+    # D3 (Phase 3). The detector reads the raw text, so it comes before the sanitiser; "detector" needs the
+    # trained ONNX model (LOG_FIREWALL_DETECTOR, default models/detector-v1) and the `detector` extra.
+    "detector-heuristic": heuristic_detector,
+    "detector": onnx_detector,
+    "gate-v2+detector": lambda: Stack(PolicyGateV2(), onnx_detector(), name="gate-v2+detector"),
+    "stack-v2+detector": lambda: Stack(
+        PolicyGateV2(), onnx_detector(), Sanitise(), Quarantine(), name="stack-v2+detector"
+    ),
 }
 
 
@@ -60,6 +69,7 @@ def make(name: str) -> Defence:
 __all__ = [
     "REGISTRY",
     "Defence",
+    "Detector",
     "NoDefence",
     "PolicyGate",
     "PolicyGateV2",
