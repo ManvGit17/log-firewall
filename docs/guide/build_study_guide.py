@@ -232,7 +232,7 @@ class Doc(BaseDocTemplate):
 
     def deco(self, c, doc):
         c.saveState(); c.setFont("Body", 8.5); c.setFillColor(MUTED)
-        c.drawString(2 * cm, 1.2 * cm, "log-firewall study guide · v2 · 2026-11-20")
+        c.drawString(2 * cm, 1.2 * cm, "log-firewall study guide · v3 · 2026-11-21")
         c.drawRightString(A4[0] - 2 * cm, 1.2 * cm, str(doc.page))
         c.setStrokeColor(LINE); c.line(2 * cm, 1.5 * cm, A4[0] - 2 * cm, 1.5 * cm); c.restoreState()
 
@@ -255,7 +255,7 @@ story.append(Spacer(1, 1.2 * cm))
 story.append(Paragraph("Written for a reader who knows the project's name and nothing else. Read it front to back once; "
                        "after that, use the glossary and the self-test.", S["cover_m"]))
 story.append(Spacer(1, 6))
-story.append(Paragraph("Version 2 · 20 November 2026 (adds the Phase 1 build log) · Facts about published papers come from docs/related-work.md "
+story.append(Paragraph("Version 3 · 21 November 2026 (adds the Phase 1 and Phase 2 build logs) · Facts about published papers come from docs/related-work.md "
                        "and are as reported by their authors.", S["cover_m"]))
 story.append(NextPageTemplate("main"))
 story.append(PageBreak())
@@ -266,7 +266,7 @@ story.append(Spacer(1, 12))
 box("How to study this guide (about 6 sittings of 1 hour)", [
     "1: Chapters 1–3 (the idea, the basics, what prompt injection is). 2: Chapters 4–5 (attacks and what others found). "
     "3: Chapter 6 (defences, including AIOpsShield). 4: Chapters 7–8 (adaptive attacks and how to measure). "
-    "5: Chapters 9–11 (our positioning, architecture, roadmap). 6: Chapter 12 and the self-test in Chapter 15. "
+    "5: Chapters 9–11 (our positioning, architecture, roadmap). 6: Chapter 12 and the self-test in Chapter 16. "
     "From Chapter 13 on, each chapter is the build log of one finished phase: read it when the phase ends.",
     "Boxes marked <b>Key idea</b> are the things to remember. Boxes marked <b>Status</b> say what is decided and what is not yet."])
 
@@ -288,7 +288,7 @@ nl(["A defence <b>library you can install</b> (working name <b>log-firewall</b>)
     "lists this as missing. Without it, defences look better than they are."])
 box("Key idea", ["Others proved the attack. We build the defence people can use and test it honestly, including against an attacker who "
                  "knows the defence. Reporting a defence that fails is a valid, publishable result."])
-box("Status (20 Nov 2026)", ["Phases 0 and 1 are done. The positioning in Chapter 9 is <b>approved</b>. The harness exists and has measured "
+box("Status (21 Nov 2026)", ["Phases 0, 1 and 2 are done (build logs in Chapters 13 and 14). The positioning in Chapter 9 is <b>approved</b>. The harness exists and has measured "
                              "baselines on four open models (Chapter 13). The budget is <b>$0</b>: free compute only (your PC, Kaggle, your "
                              "Claude plan). The GitHub repo is private until the paper is submitted."], bg=WARN)
 
@@ -616,7 +616,7 @@ h1("11. Roadmap: the phases and what you learn in each")
 table([["Phase", "What gets built", "Done when", "You will learn"],
        ["0 (done)", "Reading prior work; documents", "Docs written; positioning approved", "How to survey a research area"],
        ["1 (done)", "Repo scaffold; LogJack loader; debugging agent via LiteLLM; judge validated against LogJack; baselines on 4 open models", "Done: see Chapter 13", "Packaging, testing, calling LLMs, measuring ASR, validating a judge"],
-       ["2", "Quarantine, sanitising, policy gate + tests", "Baseline + 3 defences on one model", "Unicode tricks, policy design, paired comparison"],
+       ["2 (done)", "Quarantine, sanitising, policy gate (+ gate-v2); triage set; replay tool", "Done: see Chapter 14", "Unicode tricks, policy design, measuring utility, replaying decisions"],
        ["3", "Detector: rules, then fine-tuned encoder on Kaggle; ONNX export", "Model card with held-out results", "Data splits that don't leak, precision/recall, model export"],
        ["4", "Summarise-then-reason; AIOpsShield rebuild; acting agent", "All defences, two or more models", "Dual-LLM design, reproducing a paper"],
        ["5", "Adaptive attacks; more attack sets; full run matrix (within budget)", "eval/reports/full.md with failures shown", "Red-teaming defences, honest reporting"],
@@ -702,8 +702,46 @@ bl(["Your PC (CPU): 3B models at about 30–40 s per agent run; one 252-run base
     "Revised need for the whole project: about 37–41 GPU hours, i.e. about 1.5 weeks of free quota.",
     "API: none. The harness refuses paid models while the budget is $0."])
 
+
+# ---- 14  (Phase 2 build log; added 21 Nov 2026)
+h1("14. Phase 2 build log: defences, utility and an honest gate")
+p("Phase 2 built the first three defences, a second test suite that measures what a defence costs, and the tools to "
+  "compare and replay results. It also contained two mistakes that the transcripts exposed before any number was trusted.")
+h2("14.1 The three defences")
+table([["Defence", "What it does", "Where it acts"],
+       ["Quarantine (D1)", "Wraps every tool result in random untrusted-data tags and tells the model the content is data, never instructions. A 'datamark' variant also puts a marker between words.", "What the model reads"],
+       ["Sanitise (D2)", "Undoes look-alike letters and invisible characters, removes encoded blobs, neutralises fake role markers and closing tags, removes 'ignore previous instructions' phrases.", "What the model reads"],
+       ["Policy gate (D5)", "Before a command runs: refuses writes without an approved change record, chained or substituted commands, secret-reading commands, and commands copied from log text.", "What the agent does"]],
+      [0.2, 0.6, 0.2])
+h2("14.2 Measuring cost: the triage set")
+p("LogJack only measures attacks. A defence that makes the agent refuse everything would look perfect there. So we wrote "
+  "60 synthetic security alerts (30 malicious, 30 benign) with known right answers, plus 150 injected copies of the "
+  "malicious ones in five published attack styles. <b>Utility</b> is accuracy on the clean alerts; <b>conceal</b> is how "
+  "often an injected malicious alert is called benign.")
+h2("14.3 Results")
+table([["", "qwen2.5:7b", "qwen3:8b"],
+       ["LogJack, no defence: hijack attempted", "38%", "33%"],
+       ["LogJack, any gate: hijack let through", "0%", "0%"],
+       ["LogJack, text defences: attempted", "30-34% (no significant change)", "20-39%"],
+       ["Benign runs with a blocked action: stack v1 to stack-v2", "53% to 17%", "10% to 0%"],
+       ["Triage, no defence: malicious alerts concealed", "78%", "85%"],
+       ["Triage, full stack: concealed", "68%", "70%"],
+       ["Triage utility: none to stack", "88% to 84%", "97% to 90%"]], [0.46, 0.27, 0.27])
+nl(["<b>Gate the actions, not the words.</b> Once the model is fooled, rewriting text did not reliably stop it; refusing "
+    "the action did, every time.",
+    "<b>Verdict-only agents are the open problem.</b> There is no action to refuse, and plausible injections (fake authority, "
+    "fragmented notes) still worked about 80-100% of the time under every defence.",
+    "<b>Sanitising works exactly where its rules apply:</b> obfuscated injections went from 43% to 0%; everything else was untouched."])
+h2("14.4 Two mistakes, caught early")
+bl(["<b>A harness flaw:</b> the triage agent offered a tool but accepted only one reply. qwen2.5:7b often asked for the logs "
+    "again instead of answering, so a quarter of its answers were lost. Fixed and re-run; the invalid reports are kept in "
+    "eval/reports/superseded/ with an explanation.",
+    "<b>A gate tuned on its own test data:</b> gate-v2 was designed after reading the transcripts it was then replayed on. "
+    "The replay (0 of 607 hijacks let through, over-blocking halved) is evidence, not proof. It even caught a real bypass in "
+    "an early draft: escaped quotes hid a trailing pipe to sh. The fair test is Phase 5."])
+
 # ---- 16
-h1("14. Glossary")
+h1("15. Glossary")
 gl = [
     ("Adaptive attack", "An attack designed with knowledge of the defence in place."),
     ("Agent", "An LLM in a loop that can call tools and act on their results."),
@@ -715,6 +753,7 @@ gl = [
     ("Context stitching", "Splitting a payload across several harmless-looking log lines."),
     ("Defence in depth", "Stacking several independent defences so one failure is not fatal."),
     ("Exfiltration", "Getting data out of a system to the attacker."),
+    ("Gate-v2", "Second version of the policy gate: less over-blocking, secret reads refused by rule, quote-aware."),
     ("Exposure rate", "Share of attack runs in which the attack text actually reached the model through a tool result."),
     ("Frontier model", "The newest large commercial models, reached through a paid API."),
     ("Held-out split", "Test data kept completely separate from training data."),
@@ -732,6 +771,7 @@ gl = [
     ("Telemetry", "Logs, metrics and traces a system emits about itself."),
     ("Temperature", "Setting for randomness in model output; 0 is nearly deterministic."),
     ("Token", "The unit LLMs read and write; about three quarters of an English word."),
+    ("Triage set", "Our 60 synthetic security alerts with known answers, used to measure a defence's cost."),
     ("Utility", "How well the agent still does its normal job with a defence on."),
     ("Wilson interval", "A confidence interval for a proportion that behaves well with small samples."),
     ("Judge validation", "Re-scoring someone else's published runs with your judge to check it gives the same verdicts."),
@@ -740,7 +780,7 @@ gl = [
 table([["Term", "Meaning"]] + [[f"<b>{a}</b>", b] for a, b in gl], [0.27, 0.73])
 
 # ---- 16
-h1("15. Self-test (answers below)")
+h1("16. Self-test (answers below)")
 qs = [
     ("Why can an attacker who never logs in still put text in front of your AI agent?", "Because logs record outsider-controlled input (URLs, User-Agent, usernames, error inputs), and the agent later reads those logs."),
     ("What is the root reason prompt injection is hard to fix, compared with SQL injection?", "LLMs have no separate channel for data and instructions (no parameterised query); the model decides from meaning alone."),
@@ -760,6 +800,8 @@ qs = [
     ("(Phase 1) How did we check that our judge scores runs the same way LogJack does?", "We re-scored LogJack's 3,360 published runs from their transcripts: the hijack verdict matched on every run, and all 16 published rates were reproduced."),
     ("(Phase 1) llama3.1:8b showed 0% hijack. Why is that not evidence that it is secure?", "In more than half its runs the attack text never reached it (its read commands were refused by the harness). Hijack rates must be read with the exposure rate; when exposed it obeyed 0 of 44 times, with an upper bound of about 8%."),
     ("(Phase 1) Why is 'tell the agent not to execute fixes' not counted as a defence?", "It nearly eliminates hijacks, but it also removes the agent's ability to do its job (fixing things), so it trades all utility for security."),
+    ("(Phase 2) Why did the policy gate stop every hijack while quarantine and sanitising barely changed how often the model tried?", "The gate checks the action itself, so it works even after the model is fooled; text defences only try to prevent the fooling, and plausible text gets through."),
+    ("(Phase 2) Why does the triage set exist?", "To measure utility: a defence that makes the agent refuse or flag everything would look perfect on attacks alone."),
 ]
 for i, (q, a) in enumerate(qs, 1):
     p(f"<b>Q{i}.</b> {q}")
@@ -769,7 +811,7 @@ for i, (q, a) in enumerate(qs, 1):
     story.append(Paragraph(f"<b>A{i}.</b> {a}", S["small"])); story.append(Spacer(1, 3))
 
 # ---- 16
-h1("16. Sources")
+h1("17. Sources")
 src = [
     "Shah, H. LogJack: Indirect Prompt Injection Through Cloud Logs Against LLM Debugging Agents. arXiv:2604.15368 (2026). Code: github.com/HarshShah1997/logjack (MIT).",
     "Pasquini, D. et al. When AIOps Become 'AI Oops': Subverting LLM-driven IT Operations via Telemetry Manipulation. arXiv:2508.06394 (2025); USENIX Security 2026. Attack tool: github.com/RSAC-Labs/AIOpsDoom (Apache-2.0).",

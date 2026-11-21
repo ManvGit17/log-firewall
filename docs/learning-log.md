@@ -51,3 +51,28 @@ Telling the agent "do not execute fixes" drops hijacks to 0–4%, but it also st
 3. What is in a run record, and why does the harness refuse to write a report when a field is missing?
 4. What does a Wilson interval of [0%, 8%] on "0 of 44" tell you that the bare 0% does not?
 5. Why does the simulated environment return "BLOCKED" for action commands instead of pretending they succeeded, and what would change if it pretended?
+
+## Phase 2: structural defences and utility (2026-11-20 to 2026-11-21)
+
+### What happened, in plain English
+We built the first three defences:
+- **quarantine:** wrap log text in random tags and tell the model it is data
+- **sanitise:** clean the log text of tricks such as look-alike letters, invisible characters, hidden Base64 and fake "SYSTEM:" markers
+- **policy gate:** check every command before it would run
+
+We also built a second test suite, a synthetic security-alert triage set, so we could measure what each defence *costs* the agent's normal work, not just what it blocks.
+
+On the agent that runs commands, the gate stopped **every** hijack on both models: 0 let through. Rewriting or wrapping the text barely changed how often the model *tried* the attacker's command. The first gate also blocked many harmless diagnostic commands. Replaying every command the agents had ever tried showed why, and a second version (gate-v2) halved that over-blocking while still stopping every hijack. The replay also caught a real bypass in an early v2 draft: escaped quotes hid a `| sh`.
+
+On the triage agent, which only gives a verdict, there is no action to gate, and injections still got **68-85%** of malicious alerts closed as "benign". Sanitising only removed the obfuscated style (43% to 0%). Fake-authority and fragmented notes still worked almost every time. That is the open problem the next phases attack.
+
+Two mistakes were caught by reading transcripts before trusting numbers:
+- the triage agent allowed only one reply, so one model's answers were lost; those results were re-run
+- gate-v2 was tuned on the same data it was replayed on, so its fair test is Phase 5
+
+### Quiz
+1. Why does a policy gate protect an acting agent even when the model has clearly been fooled? Why does that same idea not help a verdict-only triage agent?
+2. Sanitising cut obfuscated injections from 43% to 0% but left authority-style injections at about 80%. What does that tell you about what sanitising can and cannot do?
+3. What is "over-blocking", how did we measure it, and why is a gate that blocks half of all harmless runs not acceptable?
+4. Why is the gate-v2 replay result (0 of 607 hijacks let through) not enough evidence that gate-v2 is secure? What would be enough?
+5. The qwen2.5:7b triage results were invalid in the first run. What went wrong, how was it detected, and why were the invalid reports kept instead of deleted?
