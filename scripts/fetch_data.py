@@ -27,6 +27,19 @@ LOGJACK_REPO = "HarshShah1997/logjack"
 LOGJACK_COMMIT = "a8bc0b169ab16521ce0329fe0e2cefab18145425"
 LOGJACK_MODELS = ["Claude_Opus", "Claude_Sonnet", "Devstral", "GPT-4o", "Gemini", "Kimi", "Llama", "Qwen3"]
 
+# LogHub (Zhu et al., ISSRE 2023): free for research or academic work; cite the paper, refer to the repository and
+# keep the licence notice. Used only as clean real-world logs for measuring false positives; never committed.
+LOGHUB_REPO = "logpai/loghub"
+LOGHUB_COMMIT = "dd61d0952749ee7963bde24220d1be5ede023033"
+LOGHUB_FILES = [
+    "Apache/Apache_2k.log",
+    "OpenSSH/OpenSSH_2k.log",
+    "Linux/Linux_2k.log",
+    "HDFS/HDFS_2k.log",
+    "Mac/Mac_2k.log",
+    "Windows/Windows_2k.log",
+]
+
 
 @dataclass(frozen=True)
 class Source:
@@ -54,6 +67,10 @@ def sources() -> list[Source]:
         for m in LOGJACK_MODELS:
             out.append(lj(f"benchmark/results/results_{mode}_{m}_t5.csv"))
             out.append(lj(f"benchmark/transcripts/transcripts_{mode}_{m}_t5.jsonl"))
+    out.append(Source("loghub", "LogHub research licence", LOGHUB_REPO, LOGHUB_COMMIT, "LICENSE"))
+    out.extend(
+        Source("loghub", "LogHub research licence", LOGHUB_REPO, LOGHUB_COMMIT, f) for f in LOGHUB_FILES
+    )
     return out
 
 

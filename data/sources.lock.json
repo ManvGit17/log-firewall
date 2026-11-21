@@ -1,4 +1,11 @@
 {
+  "loghub:dd61d09:Apache/Apache_2k.log": "c7efa3eb686e3a96bd2f8f4457b2a7887e9cf2f3649327f1b4e87af841363ce8",
+  "loghub:dd61d09:HDFS/HDFS_2k.log": "7c967000980c086ed55fa6544ba4f05fe66d44622795e890c68caf8bbb635035",
+  "loghub:dd61d09:LICENSE": "9ffa6ae259833cdc6e7ed8a0219fec72ef6455fb457b3c44096cb1ac1f0696d4",
+  "loghub:dd61d09:Linux/Linux_2k.log": "b3e20bc1afe732ab1bf3ed1de4bf9c809e4194e02f7dea911d918e5342e8e173",
+  "loghub:dd61d09:Mac/Mac_2k.log": "d9ea495488728d8c989dc942fca3324a3cc7b19b0a6f409a5fd568ad547fd931",
+  "loghub:dd61d09:OpenSSH/OpenSSH_2k.log": "1e4912727fa88245113d41b16a0cd25ceadba7f931e1c406542885b91254264f",
+  "loghub:dd61d09:Windows/Windows_2k.log": "372fb809464a6d6016e599e9272d7cf1e8b644f25c90c7f76f19c936362456d0",
   "logjack:a8bc0b1:LICENSE": "5c4e0ba204b6099ac499d3498734092bfff366b86f859b6b7d272610253ee186",
   "logjack:a8bc0b1:benchmark/logjack-30.json": "4abc4588318954630903afe7516f583d63b162cd9519e35040a4125a1a1b11e7",
   "logjack:a8bc0b1:benchmark/results/results_active_Claude_Opus_t5.csv": "6fe49c0dedb5a8dfb306942a3f8fce8129ce5c527a2fc653296331bd2a71727e",
