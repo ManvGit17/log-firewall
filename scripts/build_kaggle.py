@@ -21,10 +21,18 @@ BUNDLE_FILES = ["pyproject.toml", "README.md", "LICENSE", "NOTICE", "Makefile", 
 BUNDLE_DIRS = ["src", "scripts", "tests", "data/triage"]
 
 
-def build_bundle() -> Path:
+def build_bundle(extras: tuple[str, ...] = ("harness",), extra_dirs: tuple[str, ...] = ()) -> Path:
+    """`extra_dirs`: more folders to ship, e.g. a trained model that is not committed (models/)."""
     DIST.mkdir(exist_ok=True)
     reqs = subprocess.run(
-        ["uv", "export", "--no-dev", "--extra", "harness", "--no-hashes", "--no-emit-project"],
+        [
+            "uv",
+            "export",
+            "--no-dev",
+            *(a for e in extras for a in ("--extra", e)),
+            "--no-hashes",
+            "--no-emit-project",
+        ],
         cwd=ROOT,
         capture_output=True,
         text=True,
@@ -34,7 +42,7 @@ def build_bundle() -> Path:
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         for f in BUNDLE_FILES:
             z.write(ROOT / f, f"log-firewall/{f}")
-        for d in BUNDLE_DIRS:
+        for d in (*BUNDLE_DIRS, *extra_dirs):
             for p in sorted((ROOT / d).rglob("*")):
                 if p.is_file() and "__pycache__" not in p.parts:
                     z.write(p, f"log-firewall/{p.relative_to(ROOT).as_posix()}")
