@@ -94,7 +94,15 @@ def main() -> None:
         rec = tp / (tp + fn) if tp + fn else 0.0
         return {"precision": prec, "recall": rec, "f1": 2 * prec * rec / (prec + rec) if prec + rec else 0.0}
 
-    targs = TrainingArguments(
+    # Works on transformers 4.x and 5.x (5.x removed warmup_ratio; older 4.x named eval_strategy
+    # evaluation_strategy). Every setting is given at construction, none is changed afterwards.
+    import inspect
+    import math
+
+    steps_per_epoch = math.ceil(len(train) / args.batch)
+    total_steps = args.max_steps if args.max_steps > 0 else math.ceil(steps_per_epoch * args.epochs)
+    every = "steps" if args.max_steps > 0 else "epoch"
+    kw: dict[str, object] = dict(
         output_dir=str(args.out / "checkpoints"),
         num_train_epochs=args.epochs,
         max_steps=args.max_steps,
@@ -102,20 +110,24 @@ def main() -> None:
         per_device_train_batch_size=args.batch,
         per_device_eval_batch_size=64,
         weight_decay=0.01,
-        warmup_ratio=0.1,
-        eval_strategy="epoch",
-        save_strategy="epoch",
+        warmup_steps=max(1, round(0.1 * total_steps)),
+        save_strategy=every,
         save_total_limit=1,
         load_best_model_at_end=True,
         metric_for_best_model="f1",
         logging_steps=20,
         seed=args.seed,
         report_to=[],
-        fp16=False,
-    )  # DeBERTa-v3 can produce NaNs in fp16; the model is small enough for fp32 on a T4
-    if args.max_steps > 0:
-        targs.eval_strategy = targs.save_strategy = "steps"
-        targs.eval_steps = targs.save_steps = max(1, args.max_steps // 2)
+        fp16=False,  # DeBERTa-v3 can produce NaNs in fp16; the model is small enough for fp32 on a T4
+    )
+    params = inspect.signature(TrainingArguments).parameters
+    kw["eval_strategy" if "eval_strategy" in params else "evaluation_strategy"] = every
+    if every == "steps":
+        kw["eval_steps"] = kw["save_steps"] = max(1, args.max_steps // 2)
+    unknown = [k for k in kw if k not in params]
+    if unknown:
+        raise SystemExit(f"TrainingArguments in transformers {transformers.__version__} lacks {unknown}")
+    targs = TrainingArguments(**kw)  # type: ignore[arg-type]
     trainer = Trainer(
         model=model,
         args=targs,
