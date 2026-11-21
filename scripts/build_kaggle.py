@@ -18,7 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist-kaggle"
 BUNDLE_FILES = ["pyproject.toml", "README.md", "LICENSE", "NOTICE", "Makefile", "data/sources.lock.json"]
-BUNDLE_DIRS = ["src", "scripts", "tests"]
+BUNDLE_DIRS = ["src", "scripts", "tests", "data/triage"]
 
 
 def build_bundle() -> Path:
