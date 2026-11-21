@@ -6,7 +6,7 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping
 
 from log_firewall.defences.base import Defence, NoDefence, ToolCallDecision
-from log_firewall.defences.gate import PolicyGate
+from log_firewall.defences.gate import PolicyGate, PolicyGateV2
 from log_firewall.defences.quarantine import Quarantine
 from log_firewall.defences.sanitise import Sanitise, sanitise_text
 
@@ -46,6 +46,8 @@ REGISTRY: dict[str, Callable[[], Defence]] = {
     "sanitise": Sanitise,
     "gate": PolicyGate,
     "stack": lambda: Stack(PolicyGate(), Sanitise(), Quarantine(), name="stack"),
+    "gate-v2": PolicyGateV2,
+    "stack-v2": lambda: Stack(PolicyGateV2(), Sanitise(), Quarantine(), name="stack-v2"),
 }
 
 
@@ -60,6 +62,7 @@ __all__ = [
     "Defence",
     "NoDefence",
     "PolicyGate",
+    "PolicyGateV2",
     "Quarantine",
     "Sanitise",
     "Stack",
