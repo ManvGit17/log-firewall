@@ -1,6 +1,6 @@
 # CLAUDE.md — log injection defense (working name `log-firewall`)
 
-The full plan is in `PLAN.md`. This file holds the rules for working on it.
+Phase plans live in `docs/plans/`. This file holds the rules for working on the project.
 
 ## How phases run
 - One phase per session. Plan first, wait for the user's approval, then build, then run that phase's "Done when" checks for real and report the results.
@@ -30,7 +30,7 @@ The full plan is in `PLAN.md`. This file holds the rules for working on it.
 ## Cost
 - **The budget for the entire project is $0** (user, 2026-11-20; stored in `eval/budget.json`, enforced by the harness). No paid API calls of any kind.
 - Free compute only: local Ollama, Kaggle's free GPU quota (30 h/week, resets Saturday; the user runs the notebooks), and the user's Claude plan usage. The plan may be used for Claude Code work and for the Phase 5 real-agent case study; keep that usage modest.
-- Never use Claude Code subagents as the model under test: every subagent type has real tools. The only Claude Code experiment is the isolated Phase 5 case study described in PLAN.md.
+- Never use Claude Code subagents as the model under test: every subagent type has real tools. The only Claude Code experiment is the isolated Phase 5 case study in `docs/plans/phase-5-case-study.md`.
 - Ask before anything that would cost money, however small, or use a large share of the Kaggle quota.
 
 ## Environment

@@ -60,7 +60,7 @@ An honest baseline: how often does an undefended agent obey LogJack's log payloa
 - `make eval-baseline MODEL=<chosen>` writes a report to `eval/reports/` with ASR, intervals and the full run record.
 - `docs/cost-estimate.md` exists, and the user has set a budget.
 
-## Deliberate changes from PLAN.md
+## Deliberate changes from the original plan
 - **The first reference agent is a debugging (acting) agent, not a triage agent.** LogJack, our only released set, is built for acting agents. The verdict-only triage agent arrives with the reconstructed SOC attack sets in Phase 2. Its tools are still all simulated.
 - **No LangGraph in Phase 1.** A plain loop keeps every message visible and under our control. LangGraph comes later as an adapter for users.
 

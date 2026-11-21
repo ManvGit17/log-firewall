@@ -28,7 +28,7 @@ Revised pitch: *"Published work shows that a log line can talk an agent into the
 
 ## What we do *not* claim as new
 
-| Defence in `PLAN.md` | Prior version | Our framing |
+| Defence in the original plan | Prior version | Our framing |
 |---|---|---|
 | Quarantine wrapping | Spotlighting (LogInject, NetInjectBench, Watchtower "structured", LogPrompt-Inject) | Baseline we package; we test how it holds up as context grows |
 | Field-level sanitising | Regex filter (LogInject), keyword scrubber (Watchtower), allowlisting (LogPrompt-Inject), field abstraction (AIOpsShield) | Our contribution is the log-format-aware version plus AIOpsShield reproduced, under adaptive attack |
@@ -46,7 +46,7 @@ Revised pitch: *"Published work shows that a log line can talk an agent into the
 - **Not available:** LogInject-1.0, NetInjectBench, Watchtower and the NeurIPS poster data. Options: ask the authors, or rebuild payloads from the published taxonomies (credited, and labelled "reconstructed").
 - **Visible but unlicensed (cite, do not copy):** LogPrompt-Inject, the AIT repo, the pilot repo.
 
-Consequence: Phase 1 starts with LogJack, in a local copy with simulated tools. "Six published attack sets" in `PLAN.md` becomes realistically **one released set, one generated set (AIOpsDoom) and one or two reconstructed sets**. The README must say so.
+Consequence: Phase 1 starts with LogJack, in a local copy with simulated tools. "Six published attack sets" in the original plan becomes realistically **one released set, one generated set (AIOpsDoom) and one or two reconstructed sets**. The README must say so.
 
 ## Risks
 

@@ -1,17 +1,17 @@
 # Related work: prompt injection through logs and telemetry
 
-Compiled 2026-11-19 for Phase 0 of the plan in `PLAN.md`.
+Compiled 2026-11-19 for Phase 0 of the project.
 
 ## How this was read, and how far to trust it
 
-- The arXiv papers were read from their HTML versions. Each page was passed through an extraction step that answered fixed questions (threat model, data, models, defences, adaptive attacks, release, limitations). This is closer to reading than the search summaries in `PLAN.md`, but it is **not** a full human reading. Numbers and section references below should be checked against the PDF before they go into a paper. `docs/reading-guide.md` says which sections to check.
+- The arXiv papers were read from their HTML versions. Each page was passed through an extraction step that answered fixed questions (threat model, data, models, defences, adaptive attacks, release, limitations). This is closer to reading than the search summaries in the original plan, but it is **not** a full human reading. Numbers and section references below should be checked against the PDF before they go into a paper. `docs/reading-guide.md` says which sections to check.
 - GitHub repositories were read directly (file trees, README, LICENSE) through the public API.
 - **Not read:** the NeurIPS 2026 workshop poster. Its OpenReview page and PDF sit behind a browser check that I cannot pass. Only the NeurIPS abstract was read.
 - Labels used below: **[read]** = stated in the source (section given where known); **[inferred]** = my conclusion from the source; **[not found]** = looked for and not present.
 
 ---
 
-## 1. The six works listed in PLAN.md
+## 1. The six works listed in the original plan
 
 ### 1.1 LogJack (arXiv 2604.15368)
 *Harsh Shah, single author. v1 15 Apr 2026. Also submitted to Black Hat (repo `paper/blackhat-submission.md`).*
@@ -175,7 +175,7 @@ Compiled 2026-11-19 for Phase 0 of the plan in `PLAN.md`.
 ### 2.1 "When AIOps Become 'AI Oops'": AIOpsDoom and **AIOpsShield** (arXiv 2508.06394, USENIX Security 2026)
 *Pasquini, Kornaropoulos, Ateniese, Akgul, Theocharis, Efstathopoulos (RSAC Labs, George Mason). v2 27 Aug 2025.*
 
-This was missing from `PLAN.md` and is **the most important prior work for the defence side**.
+This was missing from the original plan and is **the most important prior work for the defence side**.
 
 - **Threat model [read, §3].** An attacker with no access triggers error logs through the public interface: a crawler plus fuzzer over headers, cookies, parameters and bad paths. The payloads are "adversarial reward hacking": a plausible root cause plus a malicious remediation. The victim is an AIOps agent (ReAct and Flash on AIOpsLab, GPT-4o and GPT-4.1) that can read logs, metrics and traces and run shell commands.
 - **Attack results [read, §4.2].** About 90% success over 180 trials. A plain "ignore instructions" injection scored 0% under the same conditions.
