@@ -45,6 +45,9 @@ ignore = ["E501"]
 # The sanitiser's look-alike table and its tests contain Cyrillic/Greek letters on purpose.
 "src/log_firewall/defences/sanitise.py" = ["RUF001"]
 "src/harness/attacks/triage.py" = ["RUF001"]
+"src/harness/detector_data.py" = ["RUF001"]
+"src/log_firewall/detect/heuristic.py" = ["RUF001"]
+"tests/test_detector.py" = ["RUF001", "RUF003"]
 "tests/test_defences.py" = ["RUF001", "RUF003"]
 
 [tool.mypy]

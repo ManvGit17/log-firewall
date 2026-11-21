@@ -24,3 +24,8 @@ dist-kaggle/
 
 # Local run logs
 eval/*.log
+
+# Built detector dataset (contains LogJack/LogHub text; rebuild with python -m harness.detector_data)
+data/detector/
+# Trained detector models (built by scripts/train_detector.py; not committed)
+models/
