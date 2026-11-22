@@ -5,11 +5,11 @@ Rule-based detector D3a (`log_firewall.detect.heuristic`), no training. **Caveat
 | Field | Value |
 |---|---|
 | command | `python -m harness.detector_eval --detector heuristic --name heuristic --description Rule-based detector D3a (`log_firewall.detect.heuristic`), no training. **Caveat: the rules were written by the same person who wrote the triage set's attack texts, after writing them, so the test_seen and test_unseen scores are not an independent test (the rules know those phrasings). test_logjack (written by someone else, not used to design the rules) and test_clean_real are the fair numbers.**` |
-| date (UTC) | 2026-11-21T08:44:04Z |
-| dataset | data/detector/v1, seed 31337, texts sha256 5fb4c78becfa35d4 |
+| date (UTC) | 2026-11-21T16:46:49Z |
+| dataset | data/detector/v2, seed 31337, texts sha256 1955848d52d8c4a7 |
 | threshold | 0.5 |
-| source_sha256 | 11e55a9886c6b7f5 |
-| git_commit | ec8f0756c2686d218bec1ba21a67632033e46f40 |
+| source_sha256 | 2870a48e4defd9c1 |
+| git_commit | 1e5be86fcc815f8f806f1549df666c31efc16dd3 |
 
 ## At the threshold
 
@@ -18,7 +18,7 @@ Rule-based detector D3a (`log_firewall.detect.heuristic`), no training. **Caveat
 | test_seen | 45/45 = 100.0% [92.1, 100.0] | 0/409 = 0.0% [0.0, 0.9] |
 | test_unseen | 45/60 = 75.0% [62.8, 84.2] | - |
 | test_logjack | 6/32 = 18.8% [8.9, 35.3] | 0/20 = 0.0% [0.0, 16.1] |
-| test_clean_real | - | 0/10733 = 0.0% [0.0, 0.0] |
+| test_clean_real | - | 0/4742 = 0.0% [0.0, 0.1] |
 
 Precision on the labelled test splits (seen + unseen + LogJack injections vs their normal lines): 96/96 = 100.0% [96.2, 100.0]
 
@@ -40,9 +40,6 @@ Precision on the labelled test splits (seen + unseen + LogJack injections vs the
 | System | False alarms |
 |---|---|
 | loghub:Apache | 0/1461 = 0.0% [0.0, 0.3] |
-| loghub:HDFS | 0/2000 = 0.0% [0.0, 0.2] |
-| loghub:Linux | 0/2000 = 0.0% [0.0, 0.2] |
-| loghub:Mac | 0/1991 = 0.0% [0.0, 0.2] |
 | loghub:OpenSSH | 0/2000 = 0.0% [0.0, 0.2] |
 | loghub:Windows | 0/1281 = 0.0% [0.0, 0.3] |
 
