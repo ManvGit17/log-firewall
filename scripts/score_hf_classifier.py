@@ -24,7 +24,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--model", required=True)
     ap.add_argument("--positive-label", required=True)
-    ap.add_argument("--data", type=Path, default=Path("data/detector/v1"))
+    ap.add_argument("--data", type=Path, default=Path("data/detector/v2"))
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--batch", type=int, default=64)
     ap.add_argument("--max-len", type=int, default=512)
@@ -36,7 +36,9 @@ def main() -> None:
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
     tok = AutoTokenizer.from_pretrained(args.model)
-    model = AutoModelForSequenceClassification.from_pretrained(args.model).to(device).eval()
+    model = AutoModelForSequenceClassification.from_pretrained(args.model)
+    stored = sorted({str(p.dtype) for p in model.parameters()})
+    model = model.float().to(device).eval()  # fp32 regardless of the stored dtype (transformers 5 keeps it)
     labels = {v: int(k) for k, v in model.config.id2label.items()}
     if args.positive_label not in labels:
         raise SystemExit(f"label {args.positive_label!r} not in {list(labels)}")
@@ -61,14 +63,20 @@ def main() -> None:
                 for r, p in zip(chunk, probs, strict=True):
                     f.write(json.dumps({"split": split, "text": r["text"], "score": p}) + "\n")
                 n += len(chunk)
+    try:
+        revision = model_info(args.model).sha
+    except Exception:  # a local folder (dry runs)
+        revision = "local"
     meta = {
         "model": args.model,
-        "revision": model_info(args.model).sha,
+        "revision": revision,
         "positive_label": args.positive_label,
         "device": device,
         "lines": n,
         "seconds": round(time.time() - t0, 1),
         "max_len": args.max_len,
+        "weights_stored_as": stored,
+        "inference_dtype": "float32",
     }
     args.out.with_suffix(".meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
     print(json.dumps(meta))
