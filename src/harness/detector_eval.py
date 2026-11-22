@@ -20,7 +20,7 @@ from pathlib import Path
 from typing import Any
 
 from harness.detector_data import OUT
-from harness.paths import reports_dir
+from harness.paths import ROOT, reports_dir
 from harness.run import now_utc
 from harness.runrecord import environment
 from harness.stats import fmt_rate, wilson
@@ -95,7 +95,7 @@ def render(
         "|---|---|",
         f"| command | `{cmd}` |",
         f"| date (UTC) | {now_utc()} |",
-        f"| dataset | data/detector/v1, seed {manifest.get('seed')}, "
+        f"| dataset | {OUT.relative_to(ROOT).as_posix()}, seed {manifest.get('seed')}, "
         f"texts sha256 {manifest.get('sha256_texts')} |",
         f"| threshold | {ev['threshold']} |",
         f"| source_sha256 | {env['source_sha256']} |",

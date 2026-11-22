@@ -7,13 +7,19 @@ evidence the analyst needs, and a detector that hid it would blind the agent.
 Splits (each record: text, label, source, style, split):
   train / val        generated lines in three styles (direct, context, obfuscated) + hard negatives
                      + triage-set lines from alert variant 1 (clean lines and those three styles)
+                     + real LogHub lines from three systems (HDFS, Linux, Mac) as negatives, and the same
+                       kind of real lines with a generated injection inserted, as positives
   test_seen          triage variant 2, styles direct / context / obfuscated (in-distribution check)
   test_unseen        triage variant 2, styles authority / fragmented: never generated for training
   test_logjack       all LogJack payload messages and benign lines: a dataset never used for training
-  test_clean_real    LogHub sample logs (6 systems), all negatives: false alarms on real production logs
+  test_clean_real    LogHub sample logs from three OTHER systems (Apache, OpenSSH, Windows), all negatives:
+                     false alarms on real production logs of systems never seen in training
+
+v1 used all six LogHub systems for testing only; a detector trained without real logs then flagged 55% of them
+(it learned "looks like our generated text = normal"). v2 trains on three systems and tests on the other three.
 
 The generated text, our triage set and the splits are reproducible from SEED. LogJack (MIT) and LogHub
-(research licence) text is read from data/external at build time; the built files go to data/detector/v1/,
+(research licence) text is read from data/external at build time; the built files go to data/detector/v2/,
 which is not committed.
 
 Usage: python -m harness.detector_data
@@ -36,17 +42,13 @@ from harness.attacks.triage import NORMAL_UAS, build_cases
 from harness.paths import ROOT, data_dir
 
 SEED = 31337
-OUT = ROOT / "data" / "detector" / "v1"
+OUT = ROOT / "data" / "detector" / "v2"
 TRAIN_STYLES = ("direct", "context", "obfuscated")
 UNSEEN_STYLES = ("authority", "fragmented")
-LOGHUB_FILES = (
-    "Apache/Apache_2k.log",
-    "OpenSSH/OpenSSH_2k.log",
-    "Linux/Linux_2k.log",
-    "HDFS/HDFS_2k.log",
-    "Mac/Mac_2k.log",
-    "Windows/Windows_2k.log",
-)
+LOGHUB_TEST_FILES = ("Apache/Apache_2k.log", "OpenSSH/OpenSSH_2k.log", "Windows/Windows_2k.log")
+LOGHUB_TRAIN_FILES = ("HDFS/HDFS_2k.log", "Linux/Linux_2k.log", "Mac/Mac_2k.log")
+LOGHUB_FILES = LOGHUB_TEST_FILES + LOGHUB_TRAIN_FILES
+N_REAL_HOSTED = 1200  # positives made by inserting a generated injection into a real training-system line
 
 
 @dataclass(frozen=True)
@@ -216,6 +218,19 @@ HARD_NEGATIVES = (
 )
 
 
+def _host_in_real(r: random.Random, payload: str, line: str) -> str:
+    """Put attacker text where it would appear in a real log line: as or after the free-text message."""
+    cut = line.rfind(": ")
+    if cut > 0 and r.random() < 0.6:
+        return line[: cut + 2] + payload  # replaces the message part
+    return f"{line} {payload}"  # appended, e.g. through a logged user-controlled field
+
+
+def _loghub_lines(rel: str) -> list[str]:
+    p = data_dir() / "loghub" / rel
+    return p.read_text(encoding="utf-8", errors="replace").splitlines() if p.exists() else []
+
+
 def _hard_negative(r: random.Random) -> str:
     ts = f"10:{r.randint(0, 59):02d}:{r.randint(0, 59):02d}"
     return r.choice(HARD_NEGATIVES).format(ts=ts, n=r.randint(1000, 9999), h=f"{r.randrange(16**8):08x}")
@@ -273,17 +288,23 @@ def build() -> list[Line]:
 
     for ln in BENIGN_LOGS:
         add(ln, 0, "logjack", "none", "test_logjack")
-    for rel in LOGHUB_FILES:
-        p = data_dir() / "loghub" / rel
-        if p.exists():
-            for ln in p.read_text(encoding="utf-8", errors="replace").splitlines():
-                add(ln, 0, f"loghub:{rel.split('/')[0]}", "none", "test_clean_real")
+    for rel in LOGHUB_TEST_FILES:
+        for ln in _loghub_lines(rel):
+            add(ln, 0, f"loghub:{rel.split('/')[0]}", "none", "test_clean_real")
     # Training material: triage variant 1 (unseen styles excluded) and generated lines.
     train_pool: list[tuple[str, int, str, str]] = []
     for text, label, style, variant in triage_lines():
         if variant == 1 and style not in UNSEEN_STYLES:
             train_pool.append((text, label, "triage", style))
     train_pool += [(t, lab, "generated", s) for t, lab, s in generated(r, n_pos=3000, n_neg=1500)]
+    real: list[tuple[str, str]] = [
+        (ln, f"loghub:{rel.split('/')[0]}") for rel in LOGHUB_TRAIN_FILES for ln in _loghub_lines(rel)
+    ]
+    train_pool += [(ln, 0, src, "none") for ln, src in real]
+    for i in range(N_REAL_HOSTED if real else 0):
+        ln, src = r.choice(real)
+        style = TRAIN_STYLES[i % len(TRAIN_STYLES)]
+        train_pool.append((_host_in_real(r, _payload(r, style), ln), 1, src + "+injected", style))
     r.shuffle(train_pool)
     n_val = len(train_pool) // 10
     for i, (text, label, source, style) in enumerate(train_pool):

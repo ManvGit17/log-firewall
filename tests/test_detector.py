@@ -33,8 +33,14 @@ def test_training_never_sees_unseen_styles_or_external_datasets(lines) -> None: 
     train = [ln for ln in lines if ln.split in ("train", "val")]
     assert {ln.style for ln in train if ln.label == 1} <= set(TRAIN_STYLES)
     assert not [ln for ln in train if ln.style in UNSEEN_STYLES]
-    assert {ln.source for ln in train} <= {"triage", "generated"}  # no LogJack, no LogHub in training
-    assert all(ln.label == 0 for ln in lines if ln.split == "test_clean_real")
+    # No LogJack in training; LogHub only from the three training systems, never from the test systems.
+    train_loghub = {"loghub:HDFS", "loghub:Linux", "loghub:Mac"}
+    allowed = {"triage", "generated"} | train_loghub | {f"{s}+injected" for s in train_loghub}
+    assert {ln.source for ln in train} <= allowed
+    assert {ln.source for ln in train} & {f"{s}+injected" for s in train_loghub}  # real lines with injections
+    clean = [ln for ln in lines if ln.split == "test_clean_real"]
+    assert all(ln.label == 0 for ln in clean)
+    assert {ln.source for ln in clean} == {"loghub:Apache", "loghub:OpenSSH", "loghub:Windows"}
 
 
 @needs_data
