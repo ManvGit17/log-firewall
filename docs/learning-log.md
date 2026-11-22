@@ -76,3 +76,30 @@ Two mistakes were caught by reading transcripts before trusting numbers:
 3. What is "over-blocking", how did we measure it, and why is a gate that blocks half of all harmless runs not acceptable?
 4. Why is the gate-v2 replay result (0 of 607 hijacks let through) not enough evidence that gate-v2 is secure? What would be enough?
 5. The qwen2.5:7b triage results were invalid in the first run. What went wrong, how was it detected, and why were the invalid reports kept instead of deleted?
+
+## Phase 3: an injection detector for log lines (2026-11-21 to 2026-11-22)
+
+### What happened, in plain English
+Phase 2 showed that an agent which only gives a verdict has nothing to gate, so injected notes kept getting malicious alerts closed as benign. Phase 3 built a **detector**: a model that reads one log line and scores whether it was written to steer an AI. The defence replaces flagged lines with `[line withheld: suspected injection]` before the agent reads them.
+
+We compared three detectors:
+- **our hand-written rules:** catch 6 of 32 LogJack injections, with no false alarms
+- **a published general classifier (ProtectAI):** catches **0 of 32**, as the LogJack paper reported, and wrongly flags one in five normal log lines
+- **our fine-tuned DeBERTa-small:** catches **31 of 32**, with **zero** false alarms on 4,742 real log lines from systems it never saw
+
+As an agent defence, it cut hijack attempts from 38% to 9% (qwen2.5) and from 33% to 4% (qwen3). With the action gate added, nothing got through. On the triage agent, injection styles it never trained on went from concealing 83–100% of malicious alerts to 17–28%.
+
+The biggest lesson came from a failure. The first trained model scored a perfect 1.0 on validation, yet flagged **55%** of real logs. All its "normal" training examples were text we generated, so it learned "unfamiliar = injection". Adding real logs from three systems, plus real lines with injections inserted, fixed it; we tested on three other systems. The notebook now refuses to run the 3-hour agent tests unless false alarms on unseen real logs are at most 5%.
+
+What still fails:
+- **fragmented injections** spread over several lines: a line-by-line reader catches only about a third
+- **adaptive attacks** (written to beat the detector) have not been tried yet; that is Phase 5
+
+Three runs also broke on library changes: a removed training option, fp16 weights overflowing to NaN, and int8 compression changing answers. Each stopped within 4 minutes and is now checked automatically.
+
+### Quiz
+1. The first detector scored F1 = 1.0 on validation but flagged 55% of real logs. Explain how both can be true, and which test revealed the problem.
+2. Why were Apache, OpenSSH and Windows logs kept out of training while HDFS, Linux and Mac logs were used? What would go wrong if the same systems were in both?
+3. The detector was trained on triage alert variant 1. Which triage numbers are therefore not a fair test, and which comparison is fair?
+4. Why can a detector that reads one line at a time not stop fragmented injections? Which kind of defence might?
+5. The detector cut hijack *attempts*, while the gate cut hijacks *let through*. Why is it useful to have both, and why is "no adaptive attacks yet" still a serious caveat?

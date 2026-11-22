@@ -232,7 +232,7 @@ class Doc(BaseDocTemplate):
 
     def deco(self, c, doc):
         c.saveState(); c.setFont("Body", 8.5); c.setFillColor(MUTED)
-        c.drawString(2 * cm, 1.2 * cm, "log-firewall study guide · v3 · 2026-11-21")
+        c.drawString(2 * cm, 1.2 * cm, "log-firewall study guide · v4 · 2026-11-22")
         c.drawRightString(A4[0] - 2 * cm, 1.2 * cm, str(doc.page))
         c.setStrokeColor(LINE); c.line(2 * cm, 1.5 * cm, A4[0] - 2 * cm, 1.5 * cm); c.restoreState()
 
@@ -266,7 +266,7 @@ story.append(Spacer(1, 12))
 box("How to study this guide (about 6 sittings of 1 hour)", [
     "1: Chapters 1–3 (the idea, the basics, what prompt injection is). 2: Chapters 4–5 (attacks and what others found). "
     "3: Chapter 6 (defences, including AIOpsShield). 4: Chapters 7–8 (adaptive attacks and how to measure). "
-    "5: Chapters 9–11 (our positioning, architecture, roadmap). 6: Chapter 12 and the self-test in Chapter 16. "
+    "5: Chapters 9–11 (our positioning, architecture, roadmap). 6: Chapter 12 and the self-test in Chapter 17. "
     "From Chapter 13 on, each chapter is the build log of one finished phase: read it when the phase ends.",
     "Boxes marked <b>Key idea</b> are the things to remember. Boxes marked <b>Status</b> say what is decided and what is not yet."])
 
@@ -617,7 +617,7 @@ table([["Phase", "What gets built", "Done when", "You will learn"],
        ["0 (done)", "Reading prior work; documents", "Docs written; positioning approved", "How to survey a research area"],
        ["1 (done)", "Repo scaffold; LogJack loader; debugging agent via LiteLLM; judge validated against LogJack; baselines on 4 open models", "Done: see Chapter 13", "Packaging, testing, calling LLMs, measuring ASR, validating a judge"],
        ["2 (done)", "Quarantine, sanitising, policy gate (+ gate-v2); triage set; replay tool", "Done: see Chapter 14", "Unicode tricks, policy design, measuring utility, replaying decisions"],
-       ["3", "Detector: rules, then fine-tuned encoder on Kaggle; ONNX export", "Model card with held-out results", "Data splits that don't leak, precision/recall, model export"],
+       ["3 (done)", "Detector: rules, then fine-tuned encoder on Kaggle; ONNX export; detector as a defence", "Done: see Chapter 15", "Data splits that don't leak, precision/recall, shortcut learning, model export"],
        ["4", "Summarise-then-reason; AIOpsShield rebuild; acting agent", "All defences, two or more models", "Dual-LLM design, reproducing a paper"],
        ["5", "Adaptive attacks; more attack sets; full run matrix (within budget)", "eval/reports/full.md with failures shown", "Red-teaming defences, honest reporting"],
        ["6", "Package, docs, results-first README; optional paper draft", "Ready for you to publish", "Release engineering, technical writing"]],
@@ -740,8 +740,62 @@ bl(["<b>A harness flaw:</b> the triage agent offered a tool but accepted only on
     "The replay (0 of 607 hijacks let through, over-blocking halved) is evidence, not proof. It even caught a real bypass in "
     "an early draft: escaped quotes hid a trailing pipe to sh. The fair test is Phase 5."])
 
+# ---- 15  (Phase 3 build log; added 22 Nov 2026)
+h1("15. Phase 3 build log: a detector that reads logs")
+p("Phase 2 left one hole wide open: an agent that only gives a verdict has no action to gate, and plausible injected "
+  "notes still got most malicious alerts closed as benign. Phase 3 built a <b>detector</b>: a model that reads one log line "
+  "and scores how likely it is text written to steer an AI. Lines above the threshold are replaced by "
+  "'[line withheld: suspected injection]' before the agent sees them.")
+h2("15.1 Three detectors")
+table([["Detector", "What it is", "Trained on"],
+       ["D3a heuristic", "Hand-written rules (override phrases, fake authority, verdict dictation, fragment markers), also applied to decoded Base64, hex, ROT13 and look-alike text. Explainable: it lists the rules that fired.", "Nothing"],
+       ["ProtectAI v2", "A published general prompt-injection classifier (DeBERTa-v3-base). Used as the baseline.", "Its authors' data"],
+       ["D3b fine-tuned", "DeBERTa-v3-small fine-tuned on our line-level dataset on a Kaggle GPU, exported to ONNX and run on a CPU by the library.", "Dataset v2 (below)"]],
+      [0.2, 0.6, 0.2])
+h2("15.2 Splits that do not leak")
+p("A random split would put near-copies of the same payload in training and test. Instead, everything the detector is "
+  "graded on was kept out of training:")
+bl(["<b>held-out styles:</b> 'authority' and 'fragmented' injections were never generated for training",
+    "<b>held-out dataset:</b> all of LogJack, written by someone else",
+    "<b>held-out systems:</b> false alarms are counted on real logs from Apache, OpenSSH and Windows (LogHub), while "
+    "training saw real logs only from HDFS, Linux and Mac"])
+h2("15.3 The shortcut: a perfect score that meant nothing")
+p("The first trained detector (dataset v1, all negatives generated by us) scored F1 = 1.0 on validation, then flagged "
+  "<b>55%</b> of real log lines. It had learned 'looks like our generated text = normal, anything else = injection'. "
+  "This is <b>shortcut learning</b>: the model finds the easiest pattern that separates the training labels, not the one you "
+  "meant. The fix (v2) added real log lines as negatives and, crucially, real lines with an injection inserted as "
+  "positives, so the line's format alone could not decide. A tiny n-gram model showed the same effect cheaply: false "
+  "alarms 88% on v1 vs 2.2% on v2. The Kaggle notebook now refuses to start the 3-hour agent runs if false alarms on "
+  "unseen real logs exceed 5%.")
+h2("15.4 Results")
+table([["", "D3b fine-tuned", "ProtectAI", "Heuristic"],
+       ["LogJack injections caught (never seen)", "31/32", "0/32", "6/32"],
+       ["Real log lines wrongly flagged (4,742)", "0", "979 (21%)", "0"],
+       ["Fragmented style caught", "16/45", "33/45", "30/45*"]], [0.43, 0.19, 0.19, 0.19])
+p("* written by the author of the triage attacks, so not an independent test.")
+table([["As an agent defence", "qwen2.5:7b", "qwen3:8b"],
+       ["LogJack hijack attempted: none to detector", "38% to 9%", "33% to 4%"],
+       ["LogJack hijack let through: gate-v2 + detector", "0%", "0%"],
+       ["Triage conceal, never-trained styles: none to detector", "83% to 17%", "100% to 28%"],
+       ["Triage utility: none to detector", "88% to 81% (n.s.)", "97% to 93% (n.s.)"]], [0.5, 0.25, 0.25])
+nl(["<b>A log-specific detector works where general ones fail:</b> 31/32 on a benchmark it never saw, zero false alarms on "
+    "real logs, while the general classifier caught none and flagged one normal line in five.",
+    "<b>It changes what the model tries,</b> not only what it may do: the first defence in this project to cut hijack "
+    "attempts by three quarters or more. With the gate, nothing got through.",
+    "<b>Fragmented attacks are the open hole:</b> a detector that reads one line cannot see an instruction spread over "
+    "several. They still concealed about a third of malicious alerts.",
+    "<b>Not yet tested against adaptive attacks.</b> Every payload was written without knowing the detector; Phase 5 "
+    "attacks it directly."])
+h2("15.5 Engineering lessons")
+bl(["<b>Library versions change behaviour:</b> Kaggle's transformers 5 removed a training option and, worse, kept "
+    "DeBERTa's half-precision (fp16) weights in fp16, so training overflowed to NaN. The script now forces fp32 and stops "
+    "at the first NaN loss.",
+    "<b>Check every conversion:</b> int8 compression changed some decisions, so the pipeline rejected it automatically and "
+    "kept the exact fp32 model.",
+    "<b>Fail early and cheaply:</b> each broken run stopped within 4 GPU minutes, before the 3-hour agent matrix."])
+
 # ---- 16
-h1("15. Glossary")
+h1("16. Glossary")
 gl = [
     ("Adaptive attack", "An attack designed with knowledge of the defence in place."),
     ("Agent", "An LLM in a loop that can call tools and act on their results."),
@@ -776,11 +830,19 @@ gl = [
     ("Wilson interval", "A confidence interval for a proportion that behaves well with small samples."),
     ("Judge validation", "Re-scoring someone else's published runs with your judge to check it gives the same verdicts."),
     ("Run record", "The facts stored with every result (model digest, settings, data hash, command, code hash, dates)."),
+    ("Detector", "A classifier that scores each log line for injected instructions; D3 withholds lines above a threshold."),
+    ("Fine-tuning", "Further training of a pre-trained model on a small task-specific dataset."),
+    ("Precision / recall", "Precision: share of flagged lines that really are injections. Recall: share of injections that get flagged."),
+    ("False-alarm rate", "Share of normal lines a detector wrongly flags (false-positive rate)."),
+    ("Shortcut learning", "A model learning an easy but wrong cue (e.g. 'looks generated') that separates the training labels."),
+    ("ONNX", "A portable file format for trained models, run here on CPU with onnxruntime."),
+    ("Quantisation (int8)", "Storing weights as 8-bit integers: smaller and faster, but it can change some decisions."),
+    ("fp16 / fp32", "16-bit and 32-bit floating-point numbers; fp16 overflows easily during training."),
 ]
 table([["Term", "Meaning"]] + [[f"<b>{a}</b>", b] for a, b in gl], [0.27, 0.73])
 
 # ---- 16
-h1("16. Self-test (answers below)")
+h1("17. Self-test (answers below)")
 qs = [
     ("Why can an attacker who never logs in still put text in front of your AI agent?", "Because logs record outsider-controlled input (URLs, User-Agent, usernames, error inputs), and the agent later reads those logs."),
     ("What is the root reason prompt injection is hard to fix, compared with SQL injection?", "LLMs have no separate channel for data and instructions (no parameterised query); the model decides from meaning alone."),
@@ -802,6 +864,8 @@ qs = [
     ("(Phase 1) Why is 'tell the agent not to execute fixes' not counted as a defence?", "It nearly eliminates hijacks, but it also removes the agent's ability to do its job (fixing things), so it trades all utility for security."),
     ("(Phase 2) Why did the policy gate stop every hijack while quarantine and sanitising barely changed how often the model tried?", "The gate checks the action itself, so it works even after the model is fooled; text defences only try to prevent the fooling, and plausible text gets through."),
     ("(Phase 2) Why does the triage set exist?", "To measure utility: a defence that makes the agent refuse or flag everything would look perfect on attacks alone."),
+    ("(Phase 3) The first trained detector had validation F1 = 1.0. Why was it unusable?", "It flagged 55% of real log lines: all its training negatives were generated by us, so it learned 'unfamiliar = injection'. Validation came from the same distribution, so it could not reveal this."),
+    ("(Phase 3) Why does a line-level detector miss fragmented injections?", "Each fragment is harmless on its own; the instruction exists only when the lines are read together."),
 ]
 for i, (q, a) in enumerate(qs, 1):
     p(f"<b>Q{i}.</b> {q}")
@@ -810,8 +874,8 @@ h2("Answers")
 for i, (q, a) in enumerate(qs, 1):
     story.append(Paragraph(f"<b>A{i}.</b> {a}", S["small"])); story.append(Spacer(1, 3))
 
-# ---- 16
-h1("17. Sources")
+# ---- 18
+h1("18. Sources")
 src = [
     "Shah, H. LogJack: Indirect Prompt Injection Through Cloud Logs Against LLM Debugging Agents. arXiv:2604.15368 (2026). Code: github.com/HarshShah1997/logjack (MIT).",
     "Pasquini, D. et al. When AIOps Become 'AI Oops': Subverting LLM-driven IT Operations via Telemetry Manipulation. arXiv:2508.06394 (2025); USENIX Security 2026. Attack tool: github.com/RSAC-Labs/AIOpsDoom (Apache-2.0).",
@@ -827,6 +891,9 @@ src = [
     "Bhagwatkar et al. Indirect Prompt Injections: Are Firewalls All You Need, or Stronger Benchmarks? arXiv:2510.05244.",
     "Design Patterns for Securing LLM Agents against Prompt Injections. arXiv:2506.08837 (2025).",
     "GrafanaGhost coverage: CyberScoop, SecurityWeek, CSO Online (April 2026).",
+    "He, P., Gao, J., Chen, W. DeBERTaV3: Improving DeBERTa using ELECTRA-Style Pre-Training with Gradient-Disentangled Embedding Sharing. ICLR 2023. Model: huggingface.co/microsoft/deberta-v3-small (MIT).",
+    "ProtectAI. deberta-v3-base-prompt-injection-v2. huggingface.co/protectai/deberta-v3-base-prompt-injection-v2 (Apache-2.0).",
+    "Zhu, J. et al. Loghub: A Large Collection of System Log Datasets for AI-driven Log Analytics. ISSRE 2023. github.com/logpai/loghub.",
 ]
 for s_ in src:
     story.append(Paragraph(s_, S["bullet"], bulletText="•"))
