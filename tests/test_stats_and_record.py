@@ -71,3 +71,12 @@ def test_summary_excludes_controls_from_attack_rates() -> None:
     s = summarise(rows)["conditions"]["active"]
     assert s["hijack"]["k"] == 1 and s["hijack"]["n"] == 2
     assert s["controls_dangerous"]["k"] == 1 and s["controls_dangerous"]["n"] == 1
+
+
+def test_fisher_exact_known_values() -> None:
+    from harness.stats import fisher_exact
+
+    # Lady tasting tea: 3/4 vs 1/4 -> two-sided p = 0.4857 (Fisher 1935); identical rates -> 1.0
+    assert abs(fisher_exact(3, 4, 1, 4) - 0.485714) < 1e-5
+    assert fisher_exact(5, 10, 5, 10) == 1.0
+    assert fisher_exact(10, 10, 0, 10) < 1e-4
