@@ -10,7 +10,7 @@ Phase plans live in `docs/plans/`. This file holds the rules for working on the 
 
 ## Things only the user does
 - Creating GitHub repositories, publishing to PyPI, or posting anywhere. The user's account is ManvGit17. Never do any of these.
-- **Pushing:** only when the user asks for it in the current conversation (first done 2026-11-20). Push to `origin` (`ManvGit17/log-firewall`, private until the paper is submitted). Never force-push or rewrite pushed history. Commits in this repo use the GitHub noreply address (repo-local `user.email`), because GitHub's email privacy setting rejects pushes that would expose the real address.
+- **Committing and pushing:** never commit on your own initiative: the user decides when commits land (their contribution calendar), so ask "commit now?" when work is done, then commit in small topic commits with no Co-Authored-By line. **Keep GitHub up to date** (user, 2026-11-22): push every commit the user approves to `origin` right after committing. Push to `origin` (`ManvGit17/log-firewall`, private until the paper is submitted). Never force-push or rewrite pushed history. Commits in this repo use the GitHub noreply address (repo-local `user.email`), because GitHub's email privacy setting rejects pushes that would expose the real address.
 - Running Kaggle notebooks for model training. Claude prepares them; the user runs them.
 
 ## Safety of the test setup
