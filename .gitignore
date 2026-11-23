@@ -29,3 +29,6 @@ eval/*.log
 data/detector/
 # Trained detector models (built by scripts/train_detector.py; not committed)
 models/
+
+# Full Kaggle output downloads (large; the reports and logs we keep are copied into eval/)
+kaggle-outputs/
