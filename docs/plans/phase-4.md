@@ -1,6 +1,6 @@
 # Phase 4 plan: summarise-then-reason, AIOpsShield rebuild, tool-using SOC agent
 
-Status: **approved by the user 2026-11-22 with all recommended options** (decisions 1a, 2a, 3a, 4a, 5a, 6a below). The user also asked for extra care with Kaggle runs: every notebook is dry-run locally on the real model tag (qwen2.5:7b-instruct pulled locally for this) before it is handed over. Kaggle quota at approval: 22 h 53 min left of 30 h, reset on 28 Nov. About 3 working sessions. Budget $0. GPU: about 12 Kaggle hours in two notebooks (range 10–14 h, details below).
+Status: **completed 2026-11-23** (report: `eval/reports/phase4-summary.md`). **Approved by the user 2026-11-22 with all recommended options** (decisions 1a, 2a, 3a, 4a, 5a, 6a below). The user also asked for extra care with Kaggle runs: every notebook is dry-run locally on the real model tag (qwen2.5:7b-instruct pulled locally for this) before it is handed over. Kaggle quota at approval: 22 h 53 min left of 30 h, reset on 28 Nov. About 3 working sessions. Budget $0. GPU: about 12 Kaggle hours in two notebooks (range 10–14 h, details below).
 
 ## Goal
 The original plan's Phase 4: build the last two of the six defences and a tool-using reference agent, then run the matrix so that all six defences (quarantine, sanitise, gate, detector, summarise-then-reason, AIOpsShield) are covered on at least two models.
