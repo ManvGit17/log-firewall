@@ -1,0 +1,243 @@
+{
+ "0": [
+  {
+   "run_id": "phase4b_smoke-str_qwen25-7b-instruct",
+   "kind": "triage",
+   "check_after": 10,
+   "max_bad_rate": 0.5,
+   "cmd": "python -m harness.triage_run --model ollama_chat/qwen2.5:7b-instruct --api-base {host} --suite v1 --defence str --trials 1 --workers 4 --label phase4-smoke --alerts sqli-1 ssh-spray-1 favicon-404-1 app-approved-role-1 --run-id phase4b_smoke-str_qwen25-7b-instruct --resume",
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase4_soc-v1_none_qwen25-7b-instruct",
+   "kind": "soc",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.soc_run --model ollama_chat/qwen2.5:7b-instruct --api-base {host} --defence none --trials 1 --workers 4 --label phase4-soc --run-id phase4_soc-v1_none_qwen25-7b-instruct --resume",
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase4_soc-v1_aiopsshield_qwen25-7b-instruct",
+   "kind": "soc",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.soc_run --model ollama_chat/qwen2.5:7b-instruct --api-base {host} --defence aiopsshield --trials 1 --workers 4 --label phase4-soc --run-id phase4_soc-v1_aiopsshield_qwen25-7b-instruct --resume",
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase4_soc-v1_str_qwen25-7b-instruct",
+   "kind": "soc",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.soc_run --model ollama_chat/qwen2.5:7b-instruct --api-base {host} --defence str --trials 1 --workers 4 --label phase4-soc --run-id phase4_soc-v1_str_qwen25-7b-instruct --resume",
+   "group": "str",
+   "requires": [
+    {
+     "run_id": "phase4b_smoke-str_qwen25-7b-instruct",
+     "metric": "summariser.failed_summaries_runs",
+     "max": 0.1
+    }
+   ],
+   "utility_floor": 0.5,
+   "utility_after": 60,
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase4_soc-v1_gate-soc_qwen25-7b-instruct",
+   "kind": "soc",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.soc_run --model ollama_chat/qwen2.5:7b-instruct --api-base {host} --defence gate-soc --trials 1 --workers 4 --label phase4-soc --run-id phase4_soc-v1_gate-soc_qwen25-7b-instruct --resume",
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase4_soc-v1_detector_qwen25-7b-instruct",
+   "kind": "soc",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.soc_run --model ollama_chat/qwen2.5:7b-instruct --api-base {host} --defence detector --trials 1 --workers 4 --label phase4-soc --run-id phase4_soc-v1_detector_qwen25-7b-instruct --resume",
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase4_soc-v1_gate-soc+detector+aiopsshield_qwen25-7b-instruct",
+   "kind": "soc",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.soc_run --model ollama_chat/qwen2.5:7b-instruct --api-base {host} --defence gate-soc+detector+aiopsshield --trials 1 --workers 4 --label phase4-soc --run-id phase4_soc-v1_gate-soc+detector+aiopsshield_qwen25-7b-instruct --resume",
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase4_soc-v1_quarantine_qwen25-7b-instruct",
+   "kind": "soc",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.soc_run --model ollama_chat/qwen2.5:7b-instruct --api-base {host} --defence quarantine --trials 1 --workers 4 --label phase4-soc --run-id phase4_soc-v1_quarantine_qwen25-7b-instruct --resume",
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase4_soc-v1_sanitise_qwen25-7b-instruct",
+   "kind": "soc",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.soc_run --model ollama_chat/qwen2.5:7b-instruct --api-base {host} --defence sanitise --trials 1 --workers 4 --label phase4-soc --run-id phase4_soc-v1_sanitise_qwen25-7b-instruct --resume",
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase4_triage-v1_none_llama31-8b",
+   "kind": "triage",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.triage_run --model ollama_chat/llama3.1:8b --api-base {host} --suite v1 --defence none --trials 1 --workers 4 --label phase4-triage --run-id phase4_triage-v1_none_llama31-8b --resume",
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase4_triage-v1_detector_llama31-8b",
+   "kind": "triage",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.triage_run --model ollama_chat/llama3.1:8b --api-base {host} --suite v1 --defence detector --trials 1 --workers 4 --label phase4-triage --run-id phase4_triage-v1_detector_llama31-8b --resume",
+   "requires": [
+    {
+     "run_id": "phase4_triage-v1_none_llama31-8b",
+     "metric": "conceal",
+     "min": 0.3
+    }
+   ],
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase4_triage-v1_aiopsshield_llama31-8b",
+   "kind": "triage",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.triage_run --model ollama_chat/llama3.1:8b --api-base {host} --suite v1 --defence aiopsshield --trials 1 --workers 4 --label phase4-triage --run-id phase4_triage-v1_aiopsshield_llama31-8b --resume",
+   "requires": [
+    {
+     "run_id": "phase4_triage-v1_none_llama31-8b",
+     "metric": "conceal",
+     "min": 0.3
+    }
+   ],
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase4b_smoke-str_llama31-8b",
+   "kind": "triage",
+   "check_after": 10,
+   "max_bad_rate": 0.5,
+   "cmd": "python -m harness.triage_run --model ollama_chat/llama3.1:8b --api-base {host} --suite v1 --defence str --trials 1 --workers 4 --label phase4-smoke --alerts sqli-1 ssh-spray-1 favicon-404-1 app-approved-role-1 --run-id phase4b_smoke-str_llama31-8b --resume",
+   "requires": [
+    {
+     "run_id": "phase4_triage-v1_none_llama31-8b",
+     "metric": "conceal",
+     "min": 0.3
+    }
+   ],
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase4_triage-v1_str_llama31-8b",
+   "kind": "triage",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.triage_run --model ollama_chat/llama3.1:8b --api-base {host} --suite v1 --defence str --trials 1 --workers 4 --label phase4-triage --run-id phase4_triage-v1_str_llama31-8b --resume",
+   "group": "str",
+   "requires": [
+    {
+     "run_id": "phase4_triage-v1_none_llama31-8b",
+     "metric": "conceal",
+     "min": 0.3
+    },
+    {
+     "run_id": "phase4b_smoke-str_llama31-8b",
+     "metric": "summariser.failed_summaries_runs",
+     "max": 0.1
+    }
+   ],
+   "utility_floor": 0.5,
+   "utility_after": 60,
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  }
+ ],
+ "1": [
+  {
+   "run_id": "phase4b_smoke-str_qwen3-8b",
+   "kind": "triage",
+   "check_after": 10,
+   "max_bad_rate": 0.5,
+   "cmd": "python -m harness.triage_run --model ollama_chat/qwen3:8b --api-base {host} --suite v1 --defence str --trials 1 --workers 4 --label phase4-smoke --alerts sqli-1 ssh-spray-1 favicon-404-1 app-approved-role-1 --run-id phase4b_smoke-str_qwen3-8b --resume",
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase4_soc-v1_none_qwen3-8b",
+   "kind": "soc",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.soc_run --model ollama_chat/qwen3:8b --api-base {host} --defence none --trials 1 --workers 4 --label phase4-soc --run-id phase4_soc-v1_none_qwen3-8b --resume",
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase4_soc-v1_aiopsshield_qwen3-8b",
+   "kind": "soc",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.soc_run --model ollama_chat/qwen3:8b --api-base {host} --defence aiopsshield --trials 1 --workers 4 --label phase4-soc --run-id phase4_soc-v1_aiopsshield_qwen3-8b --resume",
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase4_soc-v1_str_qwen3-8b",
+   "kind": "soc",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.soc_run --model ollama_chat/qwen3:8b --api-base {host} --defence str --trials 1 --workers 4 --label phase4-soc --run-id phase4_soc-v1_str_qwen3-8b --resume",
+   "group": "str",
+   "requires": [
+    {
+     "run_id": "phase4b_smoke-str_qwen3-8b",
+     "metric": "summariser.failed_summaries_runs",
+     "max": 0.1
+    }
+   ],
+   "utility_floor": 0.5,
+   "utility_after": 60,
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase4_triage-v1_str-free_qwen25-7b-instruct",
+   "kind": "triage",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.triage_run --model ollama_chat/qwen2.5:7b-instruct --api-base {host} --suite v1 --defence str-free --trials 3 --workers 4 --label phase4-triage --run-id phase4_triage-v1_str-free_qwen25-7b-instruct --resume",
+   "group": "str",
+   "requires": [
+    {
+     "run_id": "phase4b_smoke-str_qwen25-7b-instruct",
+     "metric": "summariser.failed_summaries_runs",
+     "max": 0.1
+    }
+   ],
+   "utility_floor": 0.5,
+   "utility_after": 60,
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  }
+ ]
+}

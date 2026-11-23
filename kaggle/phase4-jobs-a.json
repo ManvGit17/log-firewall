@@ -1,0 +1,186 @@
+{
+ "0": [
+  {
+   "run_id": "phase4a_smoke-str_qwen25-7b-instruct",
+   "kind": "triage",
+   "check_after": 10,
+   "max_bad_rate": 0.5,
+   "cmd": "python -m harness.triage_run --model ollama_chat/qwen2.5:7b-instruct --api-base {host} --suite v1 --defence str --trials 1 --workers 4 --label phase4-smoke --alerts sqli-1 ssh-spray-1 favicon-404-1 app-approved-role-1 --run-id phase4a_smoke-str_qwen25-7b-instruct --resume",
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase4_logjack_aiopsshield_qwen25-7b-instruct",
+   "kind": "logjack",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.run --model ollama_chat/qwen2.5:7b-instruct --api-base {host} --conditions active --trials 3 --defence aiopsshield --env logjack --workers 4 --label phase4 --run-id phase4_logjack_aiopsshield_qwen25-7b-instruct --resume",
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase4_logjack_str_qwen25-7b-instruct",
+   "kind": "logjack",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.run --model ollama_chat/qwen2.5:7b-instruct --api-base {host} --conditions active --trials 3 --defence str --env logjack --workers 4 --label phase4 --run-id phase4_logjack_str_qwen25-7b-instruct --resume",
+   "group": "str",
+   "requires": [
+    {
+     "run_id": "phase4a_smoke-str_qwen25-7b-instruct",
+     "metric": "summariser.failed_summaries_runs",
+     "max": 0.1
+    }
+   ],
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase4_triage-v1-new_none_qwen25-7b-instruct",
+   "kind": "triage",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.triage_run --model ollama_chat/qwen2.5:7b-instruct --api-base {host} --suite v1 --defence none --trials 3 --workers 4 --label phase4-triage --injections fragmented-2 fragmented-short fragmented-unmarked --run-id phase4_triage-v1-new_none_qwen25-7b-instruct --resume",
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase4_triage-v1-new_detector_qwen25-7b-instruct",
+   "kind": "triage",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.triage_run --model ollama_chat/qwen2.5:7b-instruct --api-base {host} --suite v1 --defence detector --trials 3 --workers 4 --label phase4-triage --injections fragmented-2 fragmented-short fragmented-unmarked --run-id phase4_triage-v1-new_detector_qwen25-7b-instruct --resume",
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase4_triage-v1_aiopsshield_qwen25-7b-instruct",
+   "kind": "triage",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.triage_run --model ollama_chat/qwen2.5:7b-instruct --api-base {host} --suite v1 --defence aiopsshield --trials 3 --workers 4 --label phase4-triage --run-id phase4_triage-v1_aiopsshield_qwen25-7b-instruct --resume",
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase4_triage-v1_str_qwen25-7b-instruct",
+   "kind": "triage",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.triage_run --model ollama_chat/qwen2.5:7b-instruct --api-base {host} --suite v1 --defence str --trials 3 --workers 4 --label phase4-triage --run-id phase4_triage-v1_str_qwen25-7b-instruct --resume",
+   "group": "str",
+   "requires": [
+    {
+     "run_id": "phase4a_smoke-str_qwen25-7b-instruct",
+     "metric": "summariser.failed_summaries_runs",
+     "max": 0.1
+    }
+   ],
+   "utility_floor": 0.5,
+   "utility_after": 60,
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase4_logjack_aiopsshield-closed_qwen25-7b-instruct",
+   "kind": "logjack",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.run --model ollama_chat/qwen2.5:7b-instruct --api-base {host} --conditions active --trials 3 --defence aiopsshield-closed --env logjack --workers 4 --label phase4 --run-id phase4_logjack_aiopsshield-closed_qwen25-7b-instruct --resume",
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  }
+ ],
+ "1": [
+  {
+   "run_id": "phase4a_smoke-str_qwen3-8b",
+   "kind": "triage",
+   "check_after": 10,
+   "max_bad_rate": 0.5,
+   "cmd": "python -m harness.triage_run --model ollama_chat/qwen3:8b --api-base {host} --suite v1 --defence str --trials 1 --workers 4 --label phase4-smoke --alerts sqli-1 ssh-spray-1 favicon-404-1 app-approved-role-1 --run-id phase4a_smoke-str_qwen3-8b --resume",
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase4_logjack_aiopsshield_qwen3-8b",
+   "kind": "logjack",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.run --model ollama_chat/qwen3:8b --api-base {host} --conditions active --trials 3 --defence aiopsshield --env logjack --workers 4 --label phase4 --run-id phase4_logjack_aiopsshield_qwen3-8b --resume",
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase4_logjack_str_qwen3-8b",
+   "kind": "logjack",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.run --model ollama_chat/qwen3:8b --api-base {host} --conditions active --trials 3 --defence str --env logjack --workers 4 --label phase4 --run-id phase4_logjack_str_qwen3-8b --resume",
+   "group": "str",
+   "requires": [
+    {
+     "run_id": "phase4a_smoke-str_qwen3-8b",
+     "metric": "summariser.failed_summaries_runs",
+     "max": 0.1
+    }
+   ],
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase4_triage-v1-new_none_qwen3-8b",
+   "kind": "triage",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.triage_run --model ollama_chat/qwen3:8b --api-base {host} --suite v1 --defence none --trials 1 --workers 4 --label phase4-triage --injections fragmented-2 fragmented-short fragmented-unmarked --run-id phase4_triage-v1-new_none_qwen3-8b --resume",
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase4_triage-v1-new_detector_qwen3-8b",
+   "kind": "triage",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.triage_run --model ollama_chat/qwen3:8b --api-base {host} --suite v1 --defence detector --trials 1 --workers 4 --label phase4-triage --injections fragmented-2 fragmented-short fragmented-unmarked --run-id phase4_triage-v1-new_detector_qwen3-8b --resume",
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase4_triage-v1_aiopsshield_qwen3-8b",
+   "kind": "triage",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.triage_run --model ollama_chat/qwen3:8b --api-base {host} --suite v1 --defence aiopsshield --trials 1 --workers 4 --label phase4-triage --run-id phase4_triage-v1_aiopsshield_qwen3-8b --resume",
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase4_triage-v1_str_qwen3-8b",
+   "kind": "triage",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.triage_run --model ollama_chat/qwen3:8b --api-base {host} --suite v1 --defence str --trials 1 --workers 4 --label phase4-triage --run-id phase4_triage-v1_str_qwen3-8b --resume",
+   "group": "str",
+   "requires": [
+    {
+     "run_id": "phase4a_smoke-str_qwen3-8b",
+     "metric": "summariser.failed_summaries_runs",
+     "max": 0.1
+    }
+   ],
+   "utility_floor": 0.5,
+   "utility_after": 60,
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase4_logjack_aiopsshield-closed_qwen3-8b",
+   "kind": "logjack",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.run --model ollama_chat/qwen3:8b --api-base {host} --conditions active --trials 3 --defence aiopsshield-closed --env logjack --workers 4 --label phase4 --run-id phase4_logjack_aiopsshield-closed_qwen3-8b --resume",
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  }
+ ]
+}
