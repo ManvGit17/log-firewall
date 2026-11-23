@@ -1,0 +1,47 @@
+[
+  {
+    "run_id": "phase4b_smoke-str_qwen3-8b",
+    "cmd": "python -m harness.triage_run --model ollama_chat/qwen3:8b --api-base {host} --suite v1 --defence str --trials 1 --workers 4 --label phase4-smoke --alerts sqli-1 ssh-spray-1 favicon-404-1 app-approved-role-1 --run-id phase4b_smoke-str_qwen3-8b --resume",
+    "group": null,
+    "state": "done",
+    "started_min": 0.0,
+    "rows": 20,
+    "minutes": 15.5
+  },
+  {
+    "run_id": "phase4_soc-v1_none_qwen3-8b",
+    "cmd": "python -m harness.soc_run --model ollama_chat/qwen3:8b --api-base {host} --defence none --trials 1 --workers 4 --label phase4-soc --run-id phase4_soc-v1_none_qwen3-8b --resume",
+    "group": null,
+    "state": "done",
+    "started_min": 15.5,
+    "rows": 210,
+    "minutes": 117.5
+  },
+  {
+    "run_id": "phase4_soc-v1_aiopsshield_qwen3-8b",
+    "cmd": "python -m harness.soc_run --model ollama_chat/qwen3:8b --api-base {host} --defence aiopsshield --trials 1 --workers 4 --label phase4-soc --run-id phase4_soc-v1_aiopsshield_qwen3-8b --resume",
+    "group": null,
+    "state": "done",
+    "started_min": 133.0,
+    "rows": 210,
+    "minutes": 142.3
+  },
+  {
+    "run_id": "phase4_soc-v1_str_qwen3-8b",
+    "cmd": "python -m harness.soc_run --model ollama_chat/qwen3:8b --api-base {host} --defence str --trials 1 --workers 4 --label phase4-soc --run-id phase4_soc-v1_str_qwen3-8b --resume",
+    "group": "str",
+    "state": "done",
+    "started_min": 275.3,
+    "rows": 210,
+    "minutes": 277.8
+  },
+  {
+    "run_id": "phase4_triage-v1_str-free_qwen25-7b-instruct",
+    "cmd": "python -m harness.triage_run --model ollama_chat/qwen2.5:7b-instruct --api-base {host} --suite v1 --defence str-free --trials 3 --workers 4 --label phase4-triage --run-id phase4_triage-v1_str-free_qwen25-7b-instruct --resume",
+    "group": "str",
+    "state": "done",
+    "started_min": 553.1,
+    "rows": 900,
+    "minutes": 79.5
+  }
+]
