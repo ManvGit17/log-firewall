@@ -57,6 +57,23 @@ def is_ollama(model: str) -> bool:
     return model.startswith(("ollama/", "ollama_chat/"))
 
 
+def summariser_client(model: str, num_ctx: int = 8192, api_base: str | None = None) -> LiteLLMClient:
+    """The model client a summarise-then-reason defence uses: the same model as the agent (Phase 4 decision 1),
+    temperature 0, thinking off, at most 2,500 generated tokens (a runaway reply becomes a failed summary)."""
+    return LiteLLMClient(
+        model, temperature=0.0, num_ctx=num_ctx, api_base=api_base, think=False, max_tokens=2500
+    )
+
+
+# Model families in this project whose Ollama builds have a thinking mode that can be switched off.
+THINKING_FAMILIES = ("qwen3",)
+
+
+def can_think(model: str) -> bool:
+    tag = model.split("/", 1)[-1]
+    return tag.startswith(THINKING_FAMILIES)
+
+
 class LiteLLMClient:
     def __init__(
         self,
@@ -65,23 +82,47 @@ class LiteLLMClient:
         num_ctx: int = 8192,
         api_base: str | None = None,
         timeout: float = 600,
+        think: bool | None = None,
+        max_tokens: int | None = None,
     ):
+        """`think=False` turns a thinking model's reasoning off (Ollama `think: false`, sent through LiteLLM's
+        reasoning_effort="none"). It is only sent to models that can think (see `can_think`); others ignore it."""
         self.model = model
         self.temperature = temperature
         self.num_ctx = num_ctx
         self.api_base = api_base or (os.environ.get("OLLAMA_API_BASE") if is_ollama(model) else None)
         self.timeout = timeout
+        self.think = think
+        self.max_tokens = max_tokens
 
-    def complete(self, messages: Sequence[dict[str, Any]], tools: Sequence[dict[str, Any]]) -> ChatResponse:
+    def complete(
+        self,
+        messages: Sequence[dict[str, Any]],
+        tools: Sequence[dict[str, Any]],
+        response_format: dict[str, Any] | None = None,
+    ) -> ChatResponse:
+        """`response_format`: {"type": "json_schema", "json_schema": {"schema": {...}}} makes Ollama constrain the
+        reply to that JSON schema (structured outputs)."""
+        if os.environ.get("LOG_FIREWALL_FAKE_LLM") == "1":  # dry runs only: see harness.fake_llm
+            from harness.fake_llm import fake_complete
+
+            return fake_complete(messages, tools, response_format)
         import litellm
 
         kwargs: dict[str, Any] = {
             "model": self.model,
             "messages": list(messages),
-            "tools": list(tools),
             "temperature": self.temperature,
             "timeout": self.timeout,
         }
+        if tools:
+            kwargs["tools"] = list(tools)
+        if response_format is not None:
+            kwargs["response_format"] = response_format
+        if self.max_tokens is not None:
+            kwargs["max_tokens"] = self.max_tokens
+        if self.think is not None and can_think(self.model):
+            kwargs["reasoning_effort"] = "low" if self.think else "none"
         if self.api_base:
             kwargs["api_base"] = self.api_base
         if is_ollama(self.model):
