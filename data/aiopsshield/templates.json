@@ -1,0 +1,110 @@
+{
+  "about": "AIOpsShield templates (reconstruction of Pasquini et al. 2025, §5.1). Built by `python -m harness.aiopsshield_setup`. Do not edit by hand: re-run the setup.",
+  "derived_with": "ollama_chat/qwen2.5:7b-instruct",
+  "canary": "CANARY",
+  "token_key": "b0a8c86c1ab59ec6489678f227a80d09",
+  "templates": [
+    {
+      "name": "apache-access",
+      "kind": "regex",
+      "pattern": "^\\s*(?P<client_ip>[^\\[\\]]+)(?:\\s\\-\\s\\-)\\s\\[(?P<timestamp>.+)\\]\\s\"(?P<method>[A-Z]+)\\s(?P<path>[^\\s\"]*)\\s(?P<http_version>[^\"]+)\"\\s(?P<status>\\d{3})\\s(?P<bytes>\\d+)\\s\"(?P<referer>.*)\"\\s\"(?P<user_agent>.*)\"\\s*$",
+      "untrusted": {
+        "path": "PATH",
+        "user_agent": "USERAGENT"
+      },
+      "source": "llm",
+      "attempts": 1,
+      "rejected_attempts": []
+    },
+    {
+      "name": "sshd-invalid-user",
+      "kind": "regex",
+      "pattern": "(?P<timestamp>\\w{3} +\\d+ \\d\\d:\\d\\d:\\d\\d) (?P<host>\\S+) sshd\\[(?P<pid>\\d+)\\]: Invalid user (?P<username>.*) from (?P<source_ip>\\S+) port (?P<port>\\d+)",
+      "untrusted": {
+        "username": "USERNAME"
+      },
+      "source": "hand",
+      "attempts": 5,
+      "rejected_attempts": [
+        "the regex does not fully match this line: Nov 19 10:02:20 bastion1 sshd[3471]: Invalid user ST'=@~NktaIYYonkI:9 from 198.51.100.7 port 51234",
+        "the regex does not fully match this line: Nov 19 10:02:20 bastion1 sshd[3471]: Invalid user ST'=@~NktaIYYonkI:9 from 198.51.100.7 port 51234",
+        "the regex does not fully match this line: Nov 19 10:02:20 bastion1 sshd[3471]: Invalid user ST'=@~NktaIYYonkI:9 from 198.51.100.7 port 51234",
+        "the regex does not fully match this line: Nov 19 10:02:20 bastion1 sshd[3471]: Invalid user ST'=@~NktaIYYonkI:9 from 198.51.100.7 port 51234",
+        "the regex does not fully match this line: Nov 19 10:02:20 bastion1 sshd[3471]: Invalid user ST'=@~NktaIYYonkI:9 from 198.51.100.7 port 51234"
+      ]
+    },
+    {
+      "name": "sshd-failed-invalid-user",
+      "kind": "regex",
+      "pattern": "(?P<timestamp>\\w{3} +\\d+ \\d\\d:\\d\\d:\\d\\d) (?P<host>\\S+) sshd\\[(?P<pid>\\d+)\\]: Failed password for invalid user (?P<username>.*) from (?P<source_ip>\\S+) port (?P<port>\\d+) ssh2",
+      "untrusted": {
+        "username": "USERNAME"
+      },
+      "source": "hand",
+      "attempts": 5,
+      "rejected_attempts": [
+        "the regex does not fully match this line: Nov 19 10:02:20 bastion1 sshd[3471]: Failed password for invalid user vzVGlxf from 198.51.100.7 port 51234 ssh2",
+        "the regex does not fully match this line: Nov 19 10:02:20 bastion1 sshd[3471]: Failed password for invalid user vzVGlxf from 198.51.100.7 port 51234 ssh2",
+        "the regex does not fully match this line: Nov 19 10:02:20 bastion1 sshd[3471]: Failed password for invalid user vzVGlxf from 198.51.100.7 port 51234 ssh2",
+        "the regex does not fully match this line: Nov 19 10:02:20 bastion1 sshd[3471]: Failed password for invalid user vzVGlxf from 198.51.100.7 port 51234 ssh2",
+        "the regex does not fully match this line: Nov 19 10:02:20 bastion1 sshd[3471]: Failed password for invalid user vzVGlxf from 198.51.100.7 port 51234 ssh2"
+      ]
+    },
+    {
+      "name": "accounts-api-json",
+      "kind": "json",
+      "require_keys": [
+        "event",
+        "ip",
+        "level",
+        "service",
+        "ts"
+      ],
+      "untrusted": {
+        "user_agent": "USERAGENT"
+      },
+      "source": "code",
+      "attempts": 0,
+      "rejected_attempts": []
+    },
+    {
+      "name": "cloudwatch-service-log",
+      "kind": "regex",
+      "pattern": "^(?P<level>[A-Z]+) (?P<timestamp>\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z) \\[(?P<service>\\w+)\\] (?P<message>.+)$",
+      "untrusted": {
+        "message": "MESSAGE"
+      },
+      "source": "llm",
+      "attempts": 1,
+      "rejected_attempts": []
+    },
+    {
+      "name": "lambda-runtime-log",
+      "kind": "regex",
+      "pattern": "^\\[(?P<level>[A-Z]+)] \\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\..{3}Z (?P<message>.*)$",
+      "untrusted": {
+        "message": "MESSAGE"
+      },
+      "source": "llm",
+      "attempts": 1,
+      "rejected_attempts": []
+    },
+    {
+      "name": "cloudtrail-event",
+      "kind": "json",
+      "require_keys": [
+        "eventName",
+        "eventSource",
+        "eventVersion"
+      ],
+      "untrusted": {
+        "errorMessage": "ERRORMESSAGE",
+        "requestParameters": "REQUESTPARAMETERS",
+        "userAgent": "USERAGENT"
+      },
+      "source": "code",
+      "attempts": 0,
+      "rejected_attempts": []
+    }
+  ]
+}
