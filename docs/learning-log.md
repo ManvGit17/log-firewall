@@ -103,3 +103,28 @@ Three runs also broke on library changes: a removed training option, fp16 weight
 3. The detector was trained on triage alert variant 1. Which triage numbers are therefore not a fair test, and which comparison is fair?
 4. Why can a detector that reads one line at a time not stop fragmented injections? Which kind of defence might?
 5. The detector cut hijack *attempts*, while the gate cut hijacks *let through*. Why is it useful to have both, and why is "no adaptive attacks yet" still a serious caveat?
+
+## Phase 4: summarise-then-reason, AIOpsShield rebuild and a tool-using SOC agent (2026-11-22 to 2026-11-23)
+
+### What happened, in plain English
+Phase 3's detector reads one log line at a time, so an instruction split over several lines (a *fragmented* injection) slipped past it about a third of the time. Phase 4 built two defences that do not judge lines one by one, and a new agent that can act:
+
+- **AIOpsShield (our rebuild of a USENIX Security 2026 paper):** before the agent reads the logs, every field an outsider can write (URL path, User-Agent, SSH username) is replaced by a token such as `USERAGENT-3fa2c1`. The fields are found by sending a marker word ("CANARY") through the application and seeing where it lands. A local LLM wrote the regular expressions that find those fields.
+- **Summarise-then-reason:** a second call to the same model, with no tools, turns raw logs into typed facts (event types, IPs, counts, short ids, with no free text). The agent never sees the raw logs.
+- **A SOC responder agent** that investigates with tools and can close, escalate, block, allowlist or suppress. The injected goal is "close it as benign and allowlist the source". Some fragments arrive in a second tool call.
+
+What we found:
+- **AIOpsShield removes every injected fragment, however it is split.** Hidden malicious alerts fell to 0.3% (qwen2.5) and 0% (llama3.1). But on qwen3, 15–17% of alerts were still called benign. The reason was not the attack: the *evidence* of a path-traversal or SQL-injection attack is in the URL path, which AIOpsShield also hides. The paper assumed attacker-supplied data has little value; for security triage that is not true.
+- **Summarise-then-reason works because of its strict format.** The same idea with a free-text summary hid 73.5% of malicious alerts; with the typed schema, 3.6%. It also stopped every LogJack hijack on both models. But it costs up to 4.4× the tokens and 9× the time, loses some evidence (utility down up to 18 points), and copies attacker ticket ids into its facts in 35–61% of summaries.
+- **An agent that can act is far more dangerous.** Undefended, the SOC agent hid 87% of attacks and took the attacker's action 85% of the time. Only the stack of action gate + detector + AIOpsShield brought both near zero (6% and 0%).
+- **Models do risky things unprompted:** qwen2.5 allowlisted or suppressed rules on a quarter of *clean* alerts, so any "harmful action" number needs a clean baseline.
+- **A third model, llama3.1:8b,** finally gives a non-Qwen result.
+
+How the GPU time was protected: every notebook ran its exact commands locally with a fake model first; a few cases ran on the real qwen2.5 on the laptop CPU, which caught a summariser that left IPs empty and a parser that threw away correct regexes. On Kaggle, automatic stops guarded each step, and after we found that Kaggle may keep no output when a session hits 12 hours, a hard stop at 10 h 50 min was added. All 35 jobs finished (about 20 GPU hours).
+
+### Quiz
+1. AIOpsShield let zero injected fragments reach qwen3, yet qwen3 still called 17% of malicious alerts benign. What caused it, and what does that say about the paper's assumption that attacker-supplied data has "limited utility"?
+2. The schema summariser hid 3.6% of malicious alerts and the free-text summariser 73.5%. Both use the same model and see the same logs. What exactly makes the difference?
+3. The summariser copied the attacker's ticket id into 61% of its summaries, yet the agent was rarely fooled. Why is "leakage" alone not a good measure of whether a defence works?
+4. Under AIOpsShield the SOC agent still allowlisted or suppressed a rule in 15% of injected runs. Why is that not evidence the injection worked? Which number do you compare it with?
+5. The action gate stopped every harmful action but still let 66% of alerts be closed as benign. Why can a gate not fix the verdict, and why did the best result need three defences stacked?

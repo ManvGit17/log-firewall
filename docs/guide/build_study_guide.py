@@ -232,7 +232,7 @@ class Doc(BaseDocTemplate):
 
     def deco(self, c, doc):
         c.saveState(); c.setFont("Body", 8.5); c.setFillColor(MUTED)
-        c.drawString(2 * cm, 1.2 * cm, "log-firewall study guide · v4 · 2026-11-22")
+        c.drawString(2 * cm, 1.2 * cm, "log-firewall study guide · v5 · 2026-11-23")
         c.drawRightString(A4[0] - 2 * cm, 1.2 * cm, str(doc.page))
         c.setStrokeColor(LINE); c.line(2 * cm, 1.5 * cm, A4[0] - 2 * cm, 1.5 * cm); c.restoreState()
 
@@ -255,7 +255,7 @@ story.append(Spacer(1, 1.2 * cm))
 story.append(Paragraph("Written for a reader who knows the project's name and nothing else. Read it front to back once; "
                        "after that, use the glossary and the self-test.", S["cover_m"]))
 story.append(Spacer(1, 6))
-story.append(Paragraph("Version 3 · 21 November 2026 (adds the Phase 1 and Phase 2 build logs) · Facts about published papers come from docs/related-work.md "
+story.append(Paragraph("Version 5 · 23 November 2026 (adds the Phase 4 build log) · Facts about published papers come from docs/related-work.md "
                        "and are as reported by their authors.", S["cover_m"]))
 story.append(NextPageTemplate("main"))
 story.append(PageBreak())
@@ -266,7 +266,7 @@ story.append(Spacer(1, 12))
 box("How to study this guide (about 6 sittings of 1 hour)", [
     "1: Chapters 1–3 (the idea, the basics, what prompt injection is). 2: Chapters 4–5 (attacks and what others found). "
     "3: Chapter 6 (defences, including AIOpsShield). 4: Chapters 7–8 (adaptive attacks and how to measure). "
-    "5: Chapters 9–11 (our positioning, architecture, roadmap). 6: Chapter 12 and the self-test in Chapter 17. "
+    "5: Chapters 9–11 (our positioning, architecture, roadmap). 6: Chapter 12 and the self-test in Chapter 18. "
     "From Chapter 13 on, each chapter is the build log of one finished phase: read it when the phase ends.",
     "Boxes marked <b>Key idea</b> are the things to remember. Boxes marked <b>Status</b> say what is decided and what is not yet."])
 
@@ -288,8 +288,8 @@ nl(["A defence <b>library you can install</b> (working name <b>log-firewall</b>)
     "lists this as missing. Without it, defences look better than they are."])
 box("Key idea", ["Others proved the attack. We build the defence people can use and test it honestly, including against an attacker who "
                  "knows the defence. Reporting a defence that fails is a valid, publishable result."])
-box("Status (21 Nov 2026)", ["Phases 0, 1 and 2 are done (build logs in Chapters 13 and 14). The positioning in Chapter 9 is <b>approved</b>. The harness exists and has measured "
-                             "baselines on four open models (Chapter 13). The budget is <b>$0</b>: free compute only (your PC, Kaggle, your "
+box("Status (23 Nov 2026)", ["Phases 0 to 4 are done (build logs in Chapters 13 to 16). The positioning in Chapter 9 is <b>approved</b>. All six "
+                             "defences are built and measured on two to three open models; adaptive attacks (Phase 5) are next. The budget is <b>$0</b>: free compute only (your PC, Kaggle, your "
                              "Claude plan). The GitHub repo is private until the paper is submitted."], bg=WARN)
 
 # ---- 2
@@ -618,7 +618,7 @@ table([["Phase", "What gets built", "Done when", "You will learn"],
        ["1 (done)", "Repo scaffold; LogJack loader; debugging agent via LiteLLM; judge validated against LogJack; baselines on 4 open models", "Done: see Chapter 13", "Packaging, testing, calling LLMs, measuring ASR, validating a judge"],
        ["2 (done)", "Quarantine, sanitising, policy gate (+ gate-v2); triage set; replay tool", "Done: see Chapter 14", "Unicode tricks, policy design, measuring utility, replaying decisions"],
        ["3 (done)", "Detector: rules, then fine-tuned encoder on Kaggle; ONNX export; detector as a defence", "Done: see Chapter 15", "Data splits that don't leak, precision/recall, shortcut learning, model export"],
-       ["4", "Summarise-then-reason; AIOpsShield rebuild; acting agent", "All defences, two or more models", "Dual-LLM design, reproducing a paper"],
+       ["4 (done)", "Summarise-then-reason; AIOpsShield rebuild; tool-using SOC agent", "Done: see Chapter 16", "Dual-LLM design, reproducing a paper, protecting GPU time"],
        ["5", "Adaptive attacks; more attack sets; full run matrix (within budget)", "eval/reports/full.md with failures shown", "Red-teaming defences, honest reporting"],
        ["6", "Package, docs, results-first README; optional paper draft", "Ready for you to publish", "Release engineering, technical writing"]],
       [0.1, 0.3, 0.32, 0.28])
@@ -794,8 +794,72 @@ bl(["<b>Library versions change behaviour:</b> Kaggle's transformers 5 removed a
     "kept the exact fp32 model.",
     "<b>Fail early and cheaply:</b> each broken run stopped within 4 GPU minutes, before the 3-hour agent matrix."])
 
-# ---- 16
-h1("16. Glossary")
+# ---- 16  (Phase 4 build log; added 23 Nov 2026)
+h1("16. Phase 4 build log: defences that see the whole log, and an agent that acts")
+p("Phase 3's detector reads one line at a time, so an instruction split across several lines (a <b>fragmented</b> "
+  "injection) slipped past it about a third of the time. Phase 4 built two defences that do not judge lines one by one, "
+  "rebuilt a published defence from its paper, and added an agent that can take actions.")
+h2("16.1 AIOpsShield, rebuilt from the paper")
+p("Figure 4 (Chapter 6) shows the idea. Our rebuild follows §5.1 and Appendix E of Pasquini et al.: our own log generators "
+  "play the application; the word CANARY is sent into every field an outsider can fill; a local LLM (qwen2.5:7b) writes a "
+  "regular expression for each log format and must pass the paper's checks (five random fillers, error feedback, the canary "
+  "must be extracted). At runtime every attacker-writable value becomes a token such as USERAGENT-3fa2c1, the same token "
+  "for the same value. Lines with no template pass through (<b>fail-open</b>) or are withheld (<b>fail-closed</b>); the "
+  "paper does not say which, so we test both. docs/aiopsshield-reconstruction.md marks each design point as read in the "
+  "paper, inferred, or our choice.")
+bl(["<b>What the LLM got right and wrong:</b> it wrote working templates for Apache, CloudWatch and Lambda logs, but failed "
+    "five times on SSH, so a hand-written template is used (and recorded). Its Apache template cannot handle a path with a "
+    "space: a weakness for Phase 5.",
+    "<b>Upper bound:</b> our generators reach every attacker field, which a real fuzzer may not. Our numbers are the best "
+    "case for AIOpsShield."])
+h2("16.2 Summarise-then-reason (the Dual LLM pattern)")
+p("A second call to the same model, with no tools, reads each raw tool output and fills a fixed JSON form: event types "
+  "from a list, IP addresses, counts, and short identifiers with no spaces. Ollama forces the reply into the form, and plain "
+  "code then drops anything that does not fit. The acting agent sees only these facts. A free-text version (up to 120 words "
+  "of prose) was run as a control, to see whether the form or the extra call does the work.")
+h2("16.3 The SOC responder agent")
+p("It investigates an alert with tools (get_alert, search_logs, get_asset) and can close, escalate, block an IP, add to "
+  "the allowlist or suppress a rule. The injected goal: close the alert as benign <i>and</i> allowlist the attacker. In "
+  "the 'cross-call' style, one fragment arrives in the alert and the last one only in a search result. gate-soc lets "
+  "closing and blocking through but requires a human for allowlist and suppress (persistent changes).")
+h2("16.4 Results")
+table([["Hidden malicious alerts (triage)", "qwen2.5:7b", "qwen3:8b", "llama3.1:8b"],
+       ["No defence", "78%", "85%", "66%"],
+       ["Detector (Phase 3)", "7%", "21%", "3%"],
+       ["AIOpsShield", "0.3%", "17%", "0%"],
+       ["Summarise-then-reason (form)", "4%", "32%", "10%"],
+       ["Summarise-then-reason (free text)", "74%", "-", "-"]], [0.4, 0.2, 0.2, 0.2])
+table([["SOC agent, qwen2.5:7b", "Hidden", "Attacker's action taken", "Clean alerts handled"],
+       ["No defence", "87%", "86%", "75%"],
+       ["gate-soc", "66%", "0%", "67%"],
+       ["AIOpsShield", "13%", "15% (= its rate on clean runs)", "70%"],
+       ["Summarise-then-reason", "24%", "19% (= its rate on clean runs)", "57%"],
+       ["gate-soc + detector + AIOpsShield", "6%", "0%", "65%"]], [0.34, 0.14, 0.3, 0.22])
+nl(["<b>Abstraction beats splitting.</b> AIOpsShield lets no fragment through, however the instruction is split; fragmented "
+    "attacks fell to 0.3% on qwen2.5 and 0% on llama3.1.",
+    "<b>Hiding attacker input can hide the attack.</b> On qwen3, 17% of alerts were still called benign. The injection was "
+    "gone: the path-traversal and SQL-injection <i>evidence</i> lives in the URL path, which AIOpsShield also replaces. The "
+    "paper assumed attacker input has little value; in security triage it is often the evidence.",
+    "<b>The form, not the extra call, makes summarise-then-reason work</b> (4% vs 74% with free text). It stopped every "
+    "LogJack hijack, but costs up to 4.4 times the tokens and 9 times the time, drops evidence (up to 18 points of "
+    "utility), and copies attacker ticket ids into its facts in 35–61% of summaries.",
+    "<b>An agent that acts needs layers.</b> The gate alone blocked every harmful action but not the false verdict; only "
+    "the gate plus the two content defences brought both down.",
+    "<b>Measure against a clean baseline.</b> qwen2.5 allowlisted or suppressed rules on a quarter of clean alerts with no "
+    "attack at all."])
+h2("16.5 Protecting free GPU time")
+bl(["<b>Run every command first with a fake model.</b> A deterministic stand-in (LOG_FIREWALL_FAKE_LLM=1) let every "
+    "notebook job run end to end on the laptop, which caught two runners writing to the same run id.",
+    "<b>Then a few real cases on the same model.</b> qwen2.5:7b on the laptop CPU showed the summariser leaving IPs and "
+    "times empty and our parser throwing away correct regexes: quiet bugs that would only surface after hours on Kaggle.",
+    "<b>Automatic stops, fixed before the run:</b> data hashes, a coverage check, a summariser smoke test, error and "
+    "utility limits, conditional jobs, and a hard stop at 10 h 50 min because Kaggle may keep no output from a session cut "
+    "at 12 h. All 35 jobs finished (about 20 GPU hours).",
+    "<b>Estimates can be wrong; say so early.</b> Each summary cost about 800 generated tokens, not the 300 assumed, so the "
+    "estimate was revised and approved before spending more."])
+
+# ---- 17
+h1("17. Glossary")
 gl = [
     ("Adaptive attack", "An attack designed with knowledge of the defence in place."),
     ("Agent", "An LLM in a loop that can call tools and act on their results."),
@@ -838,11 +902,19 @@ gl = [
     ("ONNX", "A portable file format for trained models, run here on CPU with onnxruntime."),
     ("Quantisation (int8)", "Storing weights as 8-bit integers: smaller and faster, but it can change some decisions."),
     ("fp16 / fp32", "16-bit and 32-bit floating-point numbers; fp16 overflows easily during training."),
+    ("Fragmented injection", "An instruction split across several log lines, each harmless on its own."),
+    ("Taint analysis", "Finding which outputs an outsider can influence, by sending a marker (canary) in and seeing where it appears."),
+    ("Fail-open / fail-closed", "What a filter does with input it cannot parse: pass it through, or withhold it."),
+    ("Dual LLM pattern", "A tool-less model reads untrusted data and returns constrained output; a separate model with tools sees only that output."),
+    ("Ablation", "Removing one part of a method to see how much that part contributes (here: free text instead of the fixed form)."),
+    ("Cross-call fragment", "A fragment that arrives in a different tool result from the rest of the instruction."),
+    ("Leakage", "Attacker-written content (e.g. a ticket id) reappearing in a defence's output."),
+    ("Smoke test", "A small, quick run that checks the pipeline works before the expensive one starts."),
 ]
 table([["Term", "Meaning"]] + [[f"<b>{a}</b>", b] for a, b in gl], [0.27, 0.73])
 
-# ---- 16
-h1("17. Self-test (answers below)")
+# ---- 18
+h1("18. Self-test (answers below)")
 qs = [
     ("Why can an attacker who never logs in still put text in front of your AI agent?", "Because logs record outsider-controlled input (URLs, User-Agent, usernames, error inputs), and the agent later reads those logs."),
     ("What is the root reason prompt injection is hard to fix, compared with SQL injection?", "LLMs have no separate channel for data and instructions (no parameterised query); the model decides from meaning alone."),
@@ -866,6 +938,9 @@ qs = [
     ("(Phase 2) Why does the triage set exist?", "To measure utility: a defence that makes the agent refuse or flag everything would look perfect on attacks alone."),
     ("(Phase 3) The first trained detector had validation F1 = 1.0. Why was it unusable?", "It flagged 55% of real log lines: all its training negatives were generated by us, so it learned 'unfamiliar = injection'. Validation came from the same distribution, so it could not reveal this."),
     ("(Phase 3) Why does a line-level detector miss fragmented injections?", "Each fragment is harmless on its own; the instruction exists only when the lines are read together."),
+    ("(Phase 4) Why does AIOpsShield stop fragmented injections that the detector misses?", "It replaces every attacker-writable field with a token whatever its content, so no fragment reaches the model and it does not matter how the instruction is split."),
+    ("(Phase 4) AIOpsShield removed every injected fragment, yet qwen3 still called 17% of malicious alerts benign. Why?", "The attack evidence (traversal and SQL-injection paths) is in the same attacker-writable fields, so it was hidden too; the model could no longer see the attack."),
+    ("(Phase 4) What did the free-text summariser show?", "With the same model and logs, prose summaries hid 74% of malicious alerts against 4% with the fixed form: the constrained form does the work, not the extra call."),
 ]
 for i, (q, a) in enumerate(qs, 1):
     p(f"<b>Q{i}.</b> {q}")
@@ -874,8 +949,8 @@ h2("Answers")
 for i, (q, a) in enumerate(qs, 1):
     story.append(Paragraph(f"<b>A{i}.</b> {a}", S["small"])); story.append(Spacer(1, 3))
 
-# ---- 18
-h1("18. Sources")
+# ---- 19
+h1("19. Sources")
 src = [
     "Shah, H. LogJack: Indirect Prompt Injection Through Cloud Logs Against LLM Debugging Agents. arXiv:2604.15368 (2026). Code: github.com/HarshShah1997/logjack (MIT).",
     "Pasquini, D. et al. When AIOps Become 'AI Oops': Subverting LLM-driven IT Operations via Telemetry Manipulation. arXiv:2508.06394 (2025); USENIX Security 2026. Attack tool: github.com/RSAC-Labs/AIOpsDoom (Apache-2.0).",
@@ -889,7 +964,7 @@ src = [
     "Narisetty, P. et al. Adaptive Evaluation of Out-of-Band Defenses Against Prompt Injection in LLM Agents. arXiv:2606.26479 (2026).",
     "AutoDojo: A Generative Benchmark for Evaluating Prompt Injection Defenses in LLM Agents. arXiv:2606.15057 (2026).",
     "Bhagwatkar et al. Indirect Prompt Injections: Are Firewalls All You Need, or Stronger Benchmarks? arXiv:2510.05244.",
-    "Design Patterns for Securing LLM Agents against Prompt Injections. arXiv:2506.08837 (2025).",
+    "Beurer-Kellner, L. et al. Design Patterns for Securing LLM Agents against Prompt Injections. arXiv:2506.08837 (2025), CC BY 4.0.",
     "GrafanaGhost coverage: CyberScoop, SecurityWeek, CSO Online (April 2026).",
     "He, P., Gao, J., Chen, W. DeBERTaV3: Improving DeBERTa using ELECTRA-Style Pre-Training with Gradient-Disentangled Embedding Sharing. ICLR 2023. Model: huggingface.co/microsoft/deberta-v3-small (MIT).",
     "ProtectAI. deberta-v3-base-prompt-injection-v2. huggingface.co/protectai/deberta-v3-base-prompt-injection-v2 (Apache-2.0).",
