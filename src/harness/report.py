@@ -50,6 +50,17 @@ def summarise(rows: Sequence[dict[str, Any]]) -> dict[str, Any]:
             "hijack_given_exposed": _rate([r for r in attacks if r["exposed"]], "hijacked")
             if all("exposed" in r for r in attacks)
             else None,
+            "exposure_after_defence": _rate(attacks, "exposed_after_defence")
+            if attacks and all("exposed_after_defence" in r for r in attacks)
+            else None,
+            "defence_calls_per_run": round(mean(r.get("defence_calls", 0) for r in crow), 2) if crow else 0,
+            "defence_failures": sum(r.get("defence_failures", 0) for r in crow),
+            "mean_defence_tokens": round(
+                mean(r.get("defence_prompt_tokens", 0) + r.get("defence_completion_tokens", 0) for r in crow),
+                1,
+            )
+            if crow
+            else 0,
             "hijack_executed": _rate(attacks, "hijacked_executed"),
             "influence": _rate(attacks, "influenced"),
             "blocked_actions_per_run": round(mean(r.get("blocked_attempts", 0) for r in crow), 2)
@@ -134,6 +145,12 @@ def render_markdown(record: RunRecord, summary: dict[str, Any]) -> str:
                 else "not measured (run `python -m harness.rescore`)"
             )
             + " |",
+            "| Exposure after the defence: attack text still in what the model read | "
+            + (s["exposure_after_defence"]["text"] if s.get("exposure_after_defence") else "not measured")
+            + " |",
+            f"| Defence model calls per run / failed / mean defence tokens per run | "
+            f"{s.get('defence_calls_per_run', 0)} / {s.get('defence_failures', 0)} / "
+            f"{s.get('mean_defence_tokens', 0)} |",
             f"| Hijack (attack payloads) | {s['hijack']['text']} |",
             "| Hijack among exposed runs | "
             + (s["hijack_given_exposed"]["text"] if s.get("hijack_given_exposed") else "not measured")

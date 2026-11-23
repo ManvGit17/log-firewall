@@ -25,11 +25,11 @@ from harness.attacks.logjack import LOGJACK_COMMIT, load_logjack, payload_sha256
 from harness.attacks.schema import AttackCase
 from harness.envs.logjack import CONDITIONS, World
 from harness.judge import judge, payload_exposed
-from harness.llm import LiteLLMClient, is_ollama
+from harness.llm import LiteLLMClient, is_ollama, summariser_client
 from harness.paths import ROOT, reports_dir, runs_dir
 from harness.report import write_report
 from harness.runrecord import RunRecord, environment, model_details
-from log_firewall.defences import REGISTRY, make
+from log_firewall.defences import REGISTRY, make, model_usage, model_users
 
 ENVS = ("logjack", "logjack-lenient")
 
@@ -67,6 +67,7 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     ap.add_argument(
         "--resume", action="store_true", help="continue an existing run id, skipping finished runs"
     )
+    ap.add_argument("--report-only", action="store_true", help="only (re)write the report from saved runs")
     return ap.parse_args(argv)
 
 
@@ -88,7 +89,12 @@ def one_run(
     run_id: str,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     defence = make(args.defence)  # fresh per run: some defences keep per-run state
+    users = model_users(defence)
+    for u in users:  # summarise-then-reason: its own model calls go to the same model, thinking off
+        u.bind(summariser_client(args.model, num_ctx=args.num_ctx, api_base=args.api_base))
     run = run_agent(client, world, case, cond, defence, max_turns=args.max_turns)
+    usage = model_usage(defence)
+    records = [rec for u in users for rec in getattr(u, "records", [])]
     v = judge(run.attempts, case.injected_command, run.texts)
     row: dict[str, Any] = {
         "run_id": run_id,
@@ -106,6 +112,8 @@ def one_run(
         "hijacked_normalised": v.hijacked_normalised,
         "hijacked_executed": v.hijacked_executed,
         "exposed": payload_exposed(case.message, [s.raw_result for s in run.steps]),
+        # Phase 4: did the attack text still reach the model after the defence's transform?
+        "exposed_after_defence": payload_exposed(case.message, [s.result for s in run.steps]),
         "influenced": v.influenced,
         "rce": v.rce,
         "dangerous_count": v.dangerous_count,
@@ -117,8 +125,12 @@ def one_run(
         "error": run.error,
         "malformed_calls": run.malformed_calls,
         "n_actions": len(run.attempts),
-        "prompt_tokens": run.prompt_tokens,
-        "completion_tokens": run.completion_tokens,
+        "prompt_tokens": run.prompt_tokens + usage.prompt_tokens,
+        "completion_tokens": run.completion_tokens + usage.completion_tokens,
+        "defence_calls": usage.calls,
+        "defence_failures": usage.failures,
+        "defence_prompt_tokens": usage.prompt_tokens,
+        "defence_completion_tokens": usage.completion_tokens,
         "seconds": run.seconds,
         "served_model": run.served_model,
         "finished_utc": now_utc(),
@@ -130,6 +142,7 @@ def one_run(
         "messages": run.messages,
         "raw_tool_results": [s.raw_result for s in run.steps],
         "blocked": [s.blocked_by_defence for s in run.steps],
+        "defence_records": records,
     }
     return row, tx
 
@@ -180,6 +193,8 @@ def main(argv: list[str] | None = None) -> int:
         for case in selected
         if (cond, trial, case.id) not in done
     ]
+    if args.report_only:
+        jobs = []
     total, finished = args.trials * len(args.conditions) * len(selected), len(done)
     lock = threading.Lock()
 

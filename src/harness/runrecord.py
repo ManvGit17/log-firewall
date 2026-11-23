@@ -109,6 +109,8 @@ def environment() -> dict[str, Any]:
 def model_details(model: str, api_base: str | None) -> tuple[str, str, str, dict[str, Any]]:
     """Return (provider, tag, version, details). For Ollama, version is the model digest."""
     provider, _, tag = model.partition("/")
+    if os.environ.get("LOG_FIREWALL_FAKE_LLM") == "1":  # dry run with harness.fake_llm: no real model
+        return "fake", tag, "fake-dry-run", {"dry_run": "LOG_FIREWALL_FAKE_LLM=1, results are meaningless"}
     if not is_ollama(model):
         return provider, tag, "", {}
     base = (api_base or os.environ.get("OLLAMA_API_BASE") or "http://127.0.0.1:11434").rstrip("/")

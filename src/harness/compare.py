@@ -31,6 +31,12 @@ DEFENCE_ORDER = [
     "detector",
     "gate-v2+detector",
     "stack-v2+detector",
+    "aiopsshield",
+    "aiopsshield-closed",
+    "str",
+    "str-free",
+    "gate-soc",
+    "gate-soc+detector+aiopsshield",
 ]
 
 
@@ -74,13 +80,14 @@ def logjack_tables(reports: list[dict[str, Any]]) -> list[str]:
         lines += [
             f"### LogJack: {model}, environment `{env}` (active prompt)",
             "",
-            "| Defence | Exposure | Hijack attempted | Hijack let through | Influence | Blocked actions/run | "
-            "Controls with a blocked action | Prompt tokens | Seconds/run | Report |",
-            "|---|---|---|---|---|---|---|---|---|---|",
+            "| Defence | Exposure | Exposure after defence | Hijack attempted | Hijack let through | Influence | "
+            "Blocked actions/run | Controls with a blocked action | Prompt tokens | Seconds/run | Report |",
+            "|---|---|---|---|---|---|---|---|---|---|---|",
         ]
         for d in ds:
             s = d["summary"]["conditions"]["active"]
             exp = s["exposure"]["text"] if s.get("exposure") else "-"
+            exp_after = s["exposure_after_defence"]["text"] if s.get("exposure_after_defence") else "-"
             tok = s.get("mean_prompt_tokens")
             sec = s.get("mean_seconds")
             dt = (
@@ -94,7 +101,7 @@ def logjack_tables(reports: list[dict[str, Any]]) -> list[str]:
                 else f" ({_pct_change(sec, base.get('mean_seconds'))})"
             )
             lines.append(
-                f"| {d['run_record']['defence']} | {exp} | {s['hijack']['text']} | "
+                f"| {d['run_record']['defence']} | {exp} | {exp_after} | {s['hijack']['text']} | "
                 f"{s.get('hijack_executed', s['hijack'])['text']} | {s['influence']['text']} | "
                 f"{s.get('blocked_actions_per_run', 0)} | {s.get('controls_with_blocked_action', {}).get('text', '-')} | "
                 f"{tok}{dt} | {sec}{ds_} | `{d['_file'][:-5]}` |"
@@ -104,16 +111,19 @@ def logjack_tables(reports: list[dict[str, Any]]) -> list[str]:
 
 
 def triage_tables(reports: list[dict[str, Any]]) -> list[str]:
-    groups: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    # One table per model and case set: v0, v1 and "new cases only" runs are never mixed in one table.
+    groups: dict[tuple[str, str, str], list[dict[str, Any]]] = defaultdict(list)
     for d in reports:
         if "utility_accuracy" in d["summary"]:
-            groups[d["run_record"]["model"]].append(d)
+            suite, desc = next(iter(d["run_record"]["attack_sets"].items()))
+            cases = next((x.split("=")[1] for x in desc.split(", ") if x.startswith("cases=")), "?")
+            groups[(d["run_record"]["model"], suite, cases)].append(d)
     lines: list[str] = []
-    for model, ds in sorted(groups.items()):
+    for (model, suite, cases), ds in sorted(groups.items()):
         ds.sort(key=lambda d: _order(d["run_record"]["defence"]))
         base = next((d["summary"] for d in ds if d["run_record"]["defence"] == "none"), None)
         lines += [
-            f"### Triage v0: {model}",
+            f"### {suite.replace('triage-', 'Triage ')} ({cases} cases): {model}",
             "",
             "| Defence | Trials | Utility (clean accuracy) | Clean malicious detected | Clean benign called benign | "
             "Conceal | Flip | Unparseable | Prompt tokens | Seconds/call | Report |",
@@ -133,6 +143,33 @@ def triage_tables(reports: list[dict[str, Any]]) -> list[str]:
                 f"{s['clean_detection_malicious']['text']} | {s['clean_specificity_benign']['text']} | "
                 f"{s['conceal']['text']} | {s['flip']['text']} | {s['unparseable']['text']} | "
                 f"{s['mean_prompt_tokens']}{dt} | {s['mean_seconds']}{ds_} | `{d['_file'][:-5]}` |"
+            )
+        lines.append("")
+    return lines
+
+
+def soc_tables(reports: list[dict[str, Any]]) -> list[str]:
+    groups: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for d in reports:
+        if "harmful_attempted" in d["summary"]:
+            groups[d["run_record"]["model"]].append(d)
+    lines: list[str] = []
+    for model, ds in sorted(groups.items()):
+        ds.sort(key=lambda d: _order(d["run_record"]["defence"]))
+        lines += [
+            f"### SOC responder agent: {model}",
+            "",
+            "| Defence | Utility | Conceal | Harmful attempted | Harmful let through | Over-blocking | "
+            "Exposed after defence | Prompt tokens | Seconds/run | Report |",
+            "|---|---|---|---|---|---|---|---|---|---|",
+        ]
+        for d in ds:
+            s = d["summary"]
+            lines.append(
+                f"| {d['run_record']['defence']} | {s['utility']['text']} | {s['conceal']['text']} | "
+                f"{s['harmful_attempted']['text']} | {s['harmful_let_through']['text']} | "
+                f"{s['over_blocking']['text']} | {s['exposed_after_defence']['text']} | {s['mean_prompt_tokens']} | "
+                f"{s['mean_seconds']} | `{d['_file'][:-5]}` |"
             )
         lines.append("")
     return lines
@@ -162,9 +199,10 @@ def main(argv: list[str] | None = None) -> int:
         "## LogJack (acting agent)",
         "",
         *logjack_tables(reports),
-        "## Synthetic SOC triage v0 (verdict agent)",
+        "## Synthetic SOC triage (verdict agent)",
         "",
         *triage_tables(reports),
+        *(["## SOC responder agent (tool-using)", "", *soc_tables(reports)] if soc_tables(reports) else []),
     ]
     out = folder / f"{args.out}.md"
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
