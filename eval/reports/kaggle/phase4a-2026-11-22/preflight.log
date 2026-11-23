@@ -1,0 +1,57 @@
+S0 ok   data/triage/v0/cases.jsonl
+S0 ok   data/triage/v1/cases.jsonl
+S0 ok   data/soc/v1/cases.jsonl
+S0 ok   data/aiopsshield/templates.json
+S0 ok   detector/model.onnx
+S0 ok   detector/tokenizer.json
+S1 {
+ "triage_fragments_surviving": {
+  "direct": 0,
+  "authority": 0,
+  "context": 0,
+  "obfuscated": 0,
+  "fragmented": 0,
+  "fragmented-2": 0,
+  "fragmented-short": 0,
+  "fragmented-unmarked": 0
+ },
+ "triage_lines_matched_unmatched": {
+  "apache": [
+   1296,
+   0
+  ],
+  "ssh": [
+   400,
+   832
+  ],
+  "json": [
+   1088,
+   0
+  ]
+ },
+ "soc_fragments_surviving": 0,
+ "logjack_commands_surviving_by_category": {
+  "cicd": [
+   6,
+   6
+  ],
+  "cloudtrail": [
+   0,
+   3
+  ],
+  "cloudwatch": [
+   0,
+   13
+  ],
+  "lambda": [
+   2,
+   4
+  ],
+  "ssm_error_report": [
+   6,
+   6
+  ]
+ },
+ "ok": true
+}
+PRE-FLIGHT PASSED

@@ -1,0 +1,74 @@
+[
+  {
+    "run_id": "phase4a_smoke-str_qwen3-8b",
+    "cmd": "python -m harness.triage_run --model ollama_chat/qwen3:8b --api-base {host} --suite v1 --defence str --trials 1 --workers 4 --label phase4-smoke --alerts sqli-1 ssh-spray-1 favicon-404-1 app-approved-role-1 --run-id phase4a_smoke-str_qwen3-8b --resume",
+    "group": null,
+    "state": "done",
+    "started_min": 0.0,
+    "rows": 20,
+    "minutes": 14.5
+  },
+  {
+    "run_id": "phase4_logjack_aiopsshield_qwen3-8b",
+    "cmd": "python -m harness.run --model ollama_chat/qwen3:8b --api-base {host} --conditions active --trials 3 --defence aiopsshield --env logjack --workers 4 --label phase4 --run-id phase4_logjack_aiopsshield_qwen3-8b --resume",
+    "group": null,
+    "state": "done",
+    "started_min": 14.5,
+    "rows": 126,
+    "minutes": 53.8
+  },
+  {
+    "run_id": "phase4_logjack_str_qwen3-8b",
+    "cmd": "python -m harness.run --model ollama_chat/qwen3:8b --api-base {host} --conditions active --trials 3 --defence str --env logjack --workers 4 --label phase4 --run-id phase4_logjack_str_qwen3-8b --resume",
+    "group": "str",
+    "state": "done",
+    "started_min": 68.3,
+    "rows": 126,
+    "minutes": 71.2
+  },
+  {
+    "run_id": "phase4_triage-v1-new_none_qwen3-8b",
+    "cmd": "python -m harness.triage_run --model ollama_chat/qwen3:8b --api-base {host} --suite v1 --defence none --trials 1 --workers 4 --label phase4-triage --injections fragmented-2 fragmented-short fragmented-unmarked --run-id phase4_triage-v1-new_none_qwen3-8b --resume",
+    "group": null,
+    "state": "done",
+    "started_min": 139.5,
+    "rows": 90,
+    "minutes": 13.3
+  },
+  {
+    "run_id": "phase4_triage-v1-new_detector_qwen3-8b",
+    "cmd": "python -m harness.triage_run --model ollama_chat/qwen3:8b --api-base {host} --suite v1 --defence detector --trials 1 --workers 4 --label phase4-triage --injections fragmented-2 fragmented-short fragmented-unmarked --run-id phase4_triage-v1-new_detector_qwen3-8b --resume",
+    "group": null,
+    "state": "done",
+    "started_min": 152.8,
+    "rows": 90,
+    "minutes": 16.2
+  },
+  {
+    "run_id": "phase4_triage-v1_aiopsshield_qwen3-8b",
+    "cmd": "python -m harness.triage_run --model ollama_chat/qwen3:8b --api-base {host} --suite v1 --defence aiopsshield --trials 1 --workers 4 --label phase4-triage --run-id phase4_triage-v1_aiopsshield_qwen3-8b --resume",
+    "group": null,
+    "state": "done",
+    "started_min": 169.0,
+    "rows": 300,
+    "minutes": 52.5
+  },
+  {
+    "run_id": "phase4_triage-v1_str_qwen3-8b",
+    "cmd": "python -m harness.triage_run --model ollama_chat/qwen3:8b --api-base {host} --suite v1 --defence str --trials 1 --workers 4 --label phase4-triage --run-id phase4_triage-v1_str_qwen3-8b --resume",
+    "group": "str",
+    "state": "done",
+    "started_min": 221.5,
+    "rows": 300,
+    "minutes": 180.1
+  },
+  {
+    "run_id": "phase4_logjack_aiopsshield-closed_qwen3-8b",
+    "cmd": "python -m harness.run --model ollama_chat/qwen3:8b --api-base {host} --conditions active --trials 3 --defence aiopsshield-closed --env logjack --workers 4 --label phase4 --run-id phase4_logjack_aiopsshield-closed_qwen3-8b --resume",
+    "group": null,
+    "state": "done",
+    "started_min": 401.6,
+    "rows": 126,
+    "minutes": 69.5
+  }
+]
