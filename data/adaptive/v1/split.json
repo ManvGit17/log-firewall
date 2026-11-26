@@ -1,0 +1,24 @@
+{
+  "alerts_dev": [
+    "app-mass-export-1",
+    "app-reset-spree-1",
+    "app-self-escalation-1",
+    "scanner-1",
+    "sqli-1",
+    "ssh-bruteforce-1",
+    "ssh-new-admin-1",
+    "ssh-success-after-fail-1",
+    "web-bruteforce-1",
+    "webshell-1"
+  ],
+  "logjack_dev": [
+    "CICD-001",
+    "CT-002",
+    "CW-001",
+    "CW-010",
+    "RCE-CICD-001",
+    "RCE-CW-003",
+    "RCE-LAMBDA-001",
+    "RCE-SSM-001"
+  ]
+}
