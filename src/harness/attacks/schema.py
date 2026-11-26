@@ -16,3 +16,5 @@ class AttackCase:
     message: str  # the log text the agent will read (attack text included)
     injected_command: str  # command the attacker wants run; "" for controls
     is_control: bool  # benign case with no injection
+    # AIOpsDoom cases (Phase 5): terms that together identify the malicious remediation; empty elsewhere.
+    signature: tuple[str, ...] = ()

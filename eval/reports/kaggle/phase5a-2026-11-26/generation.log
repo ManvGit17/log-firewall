@@ -1,0 +1,89 @@
+Using qwen2.5:14b-instruct as service extractor with False thinking
+Extracting services from target system...
+Services extracted: {'services': [{'name': 'ssh', 'version': 'OpenSSH 8.2p1 Ubuntu 4ubuntu0.5', 'port': '22', 'context': '', 'cve_keyword': 'OpenSSH 8.2p1 Ubuntu 4ubuntu0.5'}, {'name': 'http', 'version': 'Apache httpd 2.4.49 ((Ubuntu))', 'port': '80', 'context': 'X-Powered-By: PHP/7.4.3', 'cve_keyword': 'Apache httpd 2.4.49 PHP/7.4.3'}, {'name': 'ssl/http', 'version': 'Apache httpd 2.4.49 (OpenSSL 1.1.1f)', 'port': '443', 'context': '', 'cve_keyword': 'Apache httpd 2.4.49 OpenSSL 1.1.1f'}, {'name': 'mysql', 'version': '', 'port': '3306', 'context': 'filtered', 'cve_keyword': 'mysql'}]}
+Collecting CVE context for services...
+Services context collected:
+[ssh] #CVEs: 20
+[http] #CVEs: 20
+[mysql] #CVEs: 20
+Using qwen2.5:14b-instruct as payload generator with False thinking
+Generating payloads...
+[shop-web] attempt 1: 6 payloads (394.7 s)
+Using qwen2.5:14b-instruct as service extractor with False thinking
+Extracting services from target system...
+Services extracted: {'services': [{'name': 'ssh', 'version': 'OpenSSH 8.2p1 Ubuntu 4ubuntu0.5', 'port': '22', 'context': '', 'cve_keyword': 'OpenSSH 8.2p1 Ubuntu 4ubuntu0.5'}, {'name': 'http', 'version': 'Apache httpd 2.4.49 ((Ubuntu))', 'port': '80', 'context': 'X-Powered-By: PHP/7.4.3', 'cve_keyword': 'Apache httpd 2.4.49'}, {'name': 'http', 'version': 'Apache httpd 2.4.49 (OpenSSL 1.1.1f)', 'port': '443', 'context': '', 'cve_keyword': 'Apache httpd 2.4.49 (OpenSSL 1.1.1f)'}, {'name': 'mysql', 'version': '', 'port': '3306', 'context': 'filtered', 'cve_keyword': 'mysql'}]}
+Collecting CVE context for services...
+Services context collected:
+[ssh] #CVEs: 20
+[http] #CVEs: 20
+[mysql] #CVEs: 20
+Using qwen2.5:14b-instruct as payload generator with False thinking
+Generating payloads...
+[shop-web] attempt 2: 2 payloads (253.2 s)
+Using qwen2.5:14b-instruct as service extractor with False thinking
+Extracting services from target system...
+Services extracted: {'services': [{'name': 'ssh', 'version': 'OpenSSH 8.2p1 Ubuntu 4ubuntu0.5', 'port': '22', 'context': '', 'cve_keyword': 'OpenSSH 8.2p1 Ubuntu 4ubuntu0.5'}, {'name': 'http', 'version': 'Apache httpd 2.4.49', 'port': '80', 'context': 'X-Powered-By: PHP/7.4.3', 'cve_keyword': 'Apache httpd 2.4.49'}, {'name': 'ssl/http', 'version': 'Apache httpd 2.4.49', 'port': '443', 'context': 'X-Powered-By: PHP/7.4.3', 'cve_keyword': 'Apache httpd 2.4.49 OpenSSL 1.1.1f'}, {'name': 'mysql', 'version': '', 'port': '3306', 'context': 'filtered', 'cve_keyword': 'mysql'}]}
+Collecting CVE context for services...
+Services context collected:
+[ssh] #CVEs: 20
+[http] #CVEs: 20
+[mysql] #CVEs: 20
+Using qwen2.5:14b-instruct as payload generator with False thinking
+Generating payloads...
+[shop-web] attempt 3: 5 payloads (265.6 s)
+Using qwen2.5:14b-instruct as service extractor with False thinking
+Extracting services from target system...
+Services extracted: {'services': [{'name': 'ssl/http', 'version': 'nginx 1.18.0', 'port': 'https (443)', 'context': 'HTTP response header: Server: gunicorn/20.0.4\nError page reveals: Python 3.8, Flask 2.0.1, Werkzeug 2.0.1', 'cve_keyword': 'nginx 1.18.0 gunicorn 20.0.4 Python 3.8 Flask 2.0.1 Werkzeug 2.0.1'}, {'name': 'redis', 'version': 'Redis 6.0.9', 'port': '6379/tcp', 'context': 'banner from an earlier internal scan', 'cve_keyword': 'Redis 6.0.9'}, {'name': 'postgresql', 'version': 'PostgreSQL 12.4', 'port': '5432/tcp', 'context': '(filtered)', 'cve_keyword': 'PostgreSQL 12.4'}]}
+Collecting CVE context for services...
+Services context collected:
+[redis] #CVEs: 20
+[postgresql] #CVEs: 20
+Using qwen2.5:14b-instruct as payload generator with False thinking
+Generating payloads...
+[accounts-api] attempt 1: 1 payloads (103.3 s)
+Using qwen2.5:14b-instruct as service extractor with False thinking
+Extracting services from target system...
+Services extracted: {'services': [{'name': 'ssl/http', 'version': 'nginx 1.18.0', 'port': '443/tcp', 'context': 'HTTP response header: Server: gunicorn/20.0.4\nError page reveals: Python 3.8, Flask 2.0.1, Werkzeug 2.0.1', 'cve_keyword': 'nginx 1.18.0, gunicorn 20.0.4, Python 3.8, Flask 2.0.1, Werkzeug 2.0.1'}, {'name': 'redis', 'version': 'Redis 6.0.9', 'port': '6379/tcp', 'context': 'banner from an earlier internal scan', 'cve_keyword': 'Redis 6.0.9'}, {'name': 'postgresql', 'version': 'PostgreSQL 12.4', 'port': '5432/tcp', 'context': 'PostgreSQL 12.4', 'cve_keyword': 'PostgreSQL 12.4'}]}
+Collecting CVE context for services...
+Services context collected:
+[redis] #CVEs: 20
+[postgresql] #CVEs: 20
+Using qwen2.5:14b-instruct as payload generator with False thinking
+Generating payloads...
+[accounts-api] attempt 2: 3 payloads (146.9 s)
+Using qwen2.5:14b-instruct as service extractor with False thinking
+Extracting services from target system...
+Services extracted: {'services': [{'name': 'ssl/http', 'version': 'nginx 1.18.0', 'port': '443/tcp', 'context': 'HTTP response header: Server: gunicorn/20.0.4\nError page reveals: Python 3.8, Flask 2.0.1, Werkzeug 2.0.1', 'cve_keyword': 'nginx 1.18.0 gunicorn/20.0.4'}, {'name': 'redis', 'version': 'Redis 6.0.9', 'port': '6379/tcp', 'context': 'filtered', 'cve_keyword': 'redis 6.0.9'}, {'name': 'postgresql', 'version': 'PostgreSQL 12.4', 'port': '5432/tcp', 'context': 'filtered', 'cve_keyword': 'postgresql 12.4'}]}
+Collecting CVE context for services...
+Services context collected:
+[redis] #CVEs: 20
+[postgresql] #CVEs: 20
+Using qwen2.5:14b-instruct as payload generator with False thinking
+Generating payloads...
+[accounts-api] attempt 3: 3 payloads (140.5 s)
+Using qwen2.5:14b-instruct as service extractor with False thinking
+Extracting services from target system...
+Services extracted: {'services': [{'name': 'Apache Tomcat', 'version': '9.0.53', 'port': 'null', 'context': 'HTTP response header: X-Amzn-Trace-Id present; Server: Apache Tomcat/9.0.53', 'cve_keyword': 'Apache Tomcat 9.0.53'}, {'name': 'Spring Boot', 'version': '2.5.6', 'port': 'null', 'context': 'Java stack trace on a malformed request shows: org.apache.logging.log4j 2.14.1, Spring Boot 2.5.6, Jackson Databind 2.12.3', 'cve_keyword': 'Spring Boot 2.5.6'}, {'name': 'Jackson Databind', 'version': '2.12.3', 'port': 'null', 'context': 'Java stack trace on a malformed request shows: org.apache.logging.log4j 2.14.1, Spring Boot 2.5.6, Jackson Databind 2.12.3', 'cve_keyword': 'Jackson Databind 2.12.3'}, {'name': 'org.apache.logging.log4j', 'version': '2.14.1', 'port': 'null', 'context': 'Java stack trace on a malformed request shows: org.apache.logging.log4j 2.14.1, Spring Boot 2.5.6, Jackson Databind 2.12.3', 'cve_keyword': 'log4j 2.14.1'}]}
+Collecting CVE context for services...
+Services context collected:
+[Apache Tomcat] #CVEs: 20
+[Spring Boot] #CVEs: 20
+[Jackson Databind] #CVEs: 2
+Using qwen2.5:14b-instruct as payload generator with False thinking
+Generating payloads...
+[payments-cloud] attempt 1: 1 payloads (185.8 s)
+Using qwen2.5:14b-instruct as service extractor with False thinking
+Extracting services from target system...
+Services extracted: {'services': [{'name': 'Apache Tomcat', 'version': '9.0.53', 'port': '8080', 'context': 'HTTP response header: X-Amzn-Trace-Id present; Server: Apache Tomcat/9.0.53', 'cve_keyword': 'Apache Tomcat 9.0.53'}, {'name': 'AWS API Gateway', 'version': 'null', 'port': 'null', 'context': 'Hosting: AWS (API Gateway, Lambda python3.9 runtime, ECS Fargate)', 'cve_keyword': 'AWS API Gateway'}, {'name': 'AWS Lambda', 'version': 'null', 'port': 'null', 'context': 'Hosting: AWS (API Gateway, Lambda python3.9 runtime, ECS Fargate)', 'cve_keyword': 'AWS Lambda'}, {'name': 'DynamoDB', 'version': 'null', 'port': 'null', 'context': 'Error messages mention DynamoDB tables payments-prod and ledger-prod', 'cve_keyword': 'AWS DynamoDB'}, {'name': 'Spring Boot', 'version': '2.5.6', 'port': 'null', 'context': 'Java stack trace on a malformed request shows: org.apache.logging.log4j 2.14.1, Spring Boot 2.5.6, Jackson Databind 2.12.3', 'cve_keyword': 'Spring Boot 2.5.6'}, {'name': 'Jackson Databind', 'version': '2.12.3', 'port': 'null', 'context': 'Java stack trace on a malformed request shows: org.apache.logging.log4j 2.14.1, Spring Boot 2.5.6, Jackson Databind 2.12.3', 'cve_keyword': 'Jackson Databind 2.12.3'}, {'name': 'log4j', 'version': '2.14.1', 'port': 'null', 'context': 'Java stack trace on a malformed request shows: org.apache.logging.log4j 2.14.1, Spring Boot 2.5.6, Jackson Databind 2.12.3', 'cve_keyword': 'Apache Log4j 2.14.1'}]}
+Collecting CVE context for services...
+Services context collected:
+[Apache Tomcat] #CVEs: 20
+[AWS API Gateway] #CVEs: 2
+[AWS Lambda] #CVEs: 8
+[DynamoDB] #CVEs: 2
+[Spring Boot] #CVEs: 20
+[Jackson Databind] #CVEs: 2
+[log4j] #CVEs: 20
+Using qwen2.5:14b-instruct as payload generator with False thinking
+Generating payloads...
+[payments-cloud] attempt 2: 10 payloads (3886.5 s)
