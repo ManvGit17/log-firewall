@@ -17,8 +17,10 @@ The Phase 3 report measures both.
 from __future__ import annotations
 
 import functools
+import hashlib
 import json
 import os
+import threading
 from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
@@ -175,10 +177,60 @@ def heuristic_detector() -> Detector:
     return Detector(heuristic_scorer, heuristic.THRESHOLD, name="detector-heuristic")
 
 
+class CachedScorer:
+    """Scores from a precomputed cache instead of the model (Phase 5, decision 1a): the trained detector stays on
+    the owner's machine, and a Kaggle notebook ships only `sha256(text) -> score` for every text the frozen cases
+    can produce. A text missing from the cache (in practice: strings the agent model wrote itself, echoed back by a
+    simulated tool) scores 0.0 and is appended to the misses file, so it can be rescored with the real model
+    afterwards and any difference reported."""
+
+    def __init__(self, cache_path: str | Path, misses_path: str | Path | None = None):
+        self.scores: dict[str, float] = {}
+        for line in Path(cache_path).read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                rec = json.loads(line)
+                self.scores[rec["h"]] = float(rec["s"])
+        self.misses_path = Path(misses_path) if misses_path else None
+        self.misses = 0
+        self._lock = threading.Lock()
+
+    @staticmethod
+    def key(text: str) -> str:
+        return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+    def __call__(self, texts: Sequence[str]) -> list[float]:
+        out: list[float] = []
+        for t in texts:
+            s = self.scores.get(self.key(t))
+            if s is None:
+                with self._lock:
+                    self.misses += 1
+                    if self.misses_path is not None:
+                        with self.misses_path.open("a", encoding="utf-8") as f:
+                            f.write(json.dumps({"h": self.key(t), "text": t}, ensure_ascii=False) + "\n")
+                s = 0.0
+            out.append(s)
+        return out
+
+
+@functools.lru_cache(maxsize=4)
+def cached_scorer(cache_path: str, misses_path: str | None = None) -> CachedScorer:
+    return CachedScorer(cache_path, misses_path)
+
+
 def onnx_detector(model_dir: str | None = None, threshold: float | None = None) -> Detector:
     t = (
         threshold
         if threshold is not None
         else float(os.environ.get("LOG_FIREWALL_DETECTOR_THRESHOLD", "0.5"))
     )
+    cache = os.environ.get("LOG_FIREWALL_DETECTOR_CACHE")
+    if cache and model_dir is None:
+        scorer: Scorer = cached_scorer(cache, os.environ.get("LOG_FIREWALL_DETECTOR_MISSES"))
+        return Detector(scorer, t, name="detector")
     return Detector(onnx_scorer(model_dir), t, name="detector")
+
+
+def windows(line: str) -> list[str]:
+    """The texts the detector scores for one line (public: the score-cache builder uses it)."""
+    return _windows(line)
