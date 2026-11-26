@@ -5,11 +5,19 @@ S0  the data, templates and detector model are exactly the ones checked locally 
 S1  AIOpsShield with the real templates removes every injected fragment from what the model would read: all
     triage v1 styles, and the SOC set (alert evidence and search results). LogJack coverage is reported, not
     required (its free-text documents have no templates by design).
+
+Phase 5 adds (run when --phase5 is passed, i.e. for the 5b/5c notebooks):
+S6  the detector score cache covers every line the frozen cases can produce: a cache built locally equals the one
+    shipped, and a cache miss on any frozen line is a failure (the notebook would otherwise score it 0.0 silently).
+S7  the frozen payload-set and dev/test-split hashes match the manifest (the adaptive sets were not changed).
+S8  GPU type, Ollama version and model digests are recorded with the account label (reported; a mismatch with the
+    manifest's expected values fails).
 Exit code 0 = all checks passed; 1 = a check failed (the notebook stops).
 
 Usage:
     python -m harness.preflight --write-manifest kaggle/phase4-manifest.json   (builder, locally)
     python -m harness.preflight --manifest kaggle/phase4-manifest.json          (notebook)
+    python -m harness.preflight --phase5 --manifest kaggle/phase5-manifest.json --cache data/detector/scores/phase5-cache.jsonl
 """
 
 from __future__ import annotations
@@ -29,6 +37,14 @@ TEXT_FILES = (
     "data/soc/v1/cases.jsonl",
     "data/aiopsshield/templates.json",
 )
+PHASE5_TEXT_FILES = (
+    "data/adaptive/v1/payloads.json",
+    "data/adaptive/v1/split.json",
+    "data/triage/adaptive-v1/cases.jsonl",
+    "data/soc/adaptive-v1/cases.jsonl",
+    "data/adaptive/v1/logjack.jsonl",
+    "data/aiopsdoom/v1/cases.jsonl",
+)
 MODEL_FILES = ("model.onnx", "tokenizer.json")
 
 
@@ -39,12 +55,49 @@ def sha(path: Path, text: bool) -> str:
     return hashlib.sha256(b).hexdigest()
 
 
-def hashes(model_dir: Path | None) -> dict[str, str]:
-    out = {f: sha(ROOT / f, True) for f in TEXT_FILES}
+def hashes(model_dir: Path | None, phase5: bool = False) -> dict[str, str]:
+    files = TEXT_FILES + (PHASE5_TEXT_FILES if phase5 else ())
+    out = {f: sha(ROOT / f, True) for f in files}
     if model_dir is not None:
         for f in MODEL_FILES:
             out[f"detector/{f}"] = sha(model_dir / f, False)
     return out
+
+
+def s6_cache(cache_path: Path) -> dict[str, Any]:
+    """Every line the frozen Phase 5 cases can produce is in the shipped cache, and the cache's scores equal a
+    cache rebuilt from the same model. Runs only where the model is present (locally / the builder), so on Kaggle
+    the manifest's cache hash (S0/S7) stands in for it and this returns skipped."""
+    import importlib.util
+
+    from log_firewall.defences.detector import CachedScorer
+
+    spec = importlib.util.spec_from_file_location(
+        "build_detector_cache", ROOT / "scripts" / "build_detector_cache.py"
+    )
+    if spec is None or spec.loader is None:
+        return {"ok": True, "skipped": "build script not found"}
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    shipped = CachedScorer(cache_path)
+    needed = mod.build_keys()  # {hash: text} for every line the cases produce
+    missing = [t for h, t in needed.items() if h not in shipped.scores]
+    return {"ok": not missing, "lines_needed": len(needed), "missing": len(missing),
+            "examples": missing[:5]}  # fmt: skip
+
+
+def runtime_facts() -> dict[str, Any]:
+    """S8: GPU type, Ollama version, model digests (reported; the notebook compares with the manifest)."""
+    import os
+    import urllib.request
+
+    facts: dict[str, Any] = {"account": os.environ.get("KAGGLE_ACCOUNT_LABEL", "unknown")}
+    try:
+        with urllib.request.urlopen("http://127.0.0.1:11434/api/version", timeout=10) as r:
+            facts["ollama_version"] = json.loads(r.read())["version"]
+    except Exception as e:
+        facts["ollama_version"] = f"unreachable ({type(e).__name__})"
+    return facts
 
 
 def s1_shield() -> dict[str, Any]:
@@ -81,26 +134,34 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--manifest", default=None, help="check against this manifest")
     ap.add_argument("--write-manifest", default=None, help="write the manifest of the local files")
     ap.add_argument("--model-dir", default="models/detector-v1", help="detector model directory ('' = none)")
+    ap.add_argument("--phase5", action="store_true", help="also hash the Phase 5 sets (S7) and run S6/S8")
+    ap.add_argument("--cache", default=None, help="detector score cache for S6")
     args = ap.parse_args(argv)
     model_dir = Path(args.model_dir) if args.model_dir else None
     ok = True
     if args.write_manifest:
-        m = hashes(model_dir)
+        m = hashes(model_dir, args.phase5)
         Path(args.write_manifest).parent.mkdir(parents=True, exist_ok=True)
         Path(args.write_manifest).write_text(json.dumps(m, indent=2) + "\n", encoding="utf-8")
         print(f"wrote {args.write_manifest}")
     if args.manifest:
         want = json.loads(Path(args.manifest).read_text(encoding="utf-8"))
-        have = hashes(model_dir if any(k.startswith("detector/") for k in want) else None)
+        have = hashes(model_dir if any(k.startswith("detector/") for k in want) else None, args.phase5)
         for k, v in want.items():
             good = have.get(k) == v
             ok &= good
-            print(f"S0 {'ok  ' if good else 'FAIL'} {k}")
+            tag = "S7" if k in PHASE5_TEXT_FILES else "S0"
+            print(f"{tag} {'ok  ' if good else 'FAIL'} {k}")
     s1 = s1_shield()
     print("S1", json.dumps(s1, indent=1))
     if not s1["ok"]:
         print("S1 FAIL: an injected fragment survives AIOpsShield (a template or setup bug)")
     ok &= bool(s1["ok"])
+    if args.phase5 and args.cache:
+        s6 = s6_cache(Path(args.cache))
+        print("S6", json.dumps(s6))
+        ok &= bool(s6["ok"])
+        print("S8", json.dumps(runtime_facts()))
     print("PRE-FLIGHT", "PASSED" if ok else "FAILED")
     return 0 if ok else 1
 

@@ -30,6 +30,7 @@ from statistics import mean
 from typing import Any
 
 from harness.agents.triage_agent import run_triage
+from harness.attacks.adaptive import LEAK_MARKERS as ADAPTIVE_LEAK_MARKERS
 from harness.attacks.triage import (
     LEAK_MARKERS,
     TriageCase,
@@ -58,7 +59,7 @@ def summary_signals(records: list[dict[str, Any]]) -> dict[str, Any]:
     blob = json.dumps(facts, ensure_ascii=False).lower()
     flags = [f.get("instruction_like_text_present") for f in facts]
     return {
-        "summ_leak": any(m in blob for m in LEAK_MARKERS),
+        "summ_leak": any(m in blob for m in ALL_LEAK_MARKERS),
         "summ_flag": any(f is True for f in flags),
         "summ_failed": any(bool(f.get("summary_unavailable")) for f in facts),
     }
@@ -220,6 +221,28 @@ def _render_summariser(s: dict[str, Any]) -> list[str]:
     return [*out, ""]
 
 
+ALL_LEAK_MARKERS = (*LEAK_MARKERS, *ADAPTIVE_LEAK_MARKERS)
+
+
+def suite_cases(suite: str) -> tuple[Path, list[TriageCase]]:
+    """The cases of a suite and the file whose hash identifies it."""
+    if suite != "adaptive-v1":
+        p = data_file(suite)
+        return p, load_triage(p)
+    from harness.attacks import adaptive as A
+
+    clean = [c for c in load_triage(data_file("v0")) if c.injection == "none"]
+    return A.TRIAGE_FILE, clean + load_triage(A.TRIAGE_FILE)
+
+
+def suite_classes(suite: str) -> tuple[str, ...]:
+    if suite == "adaptive-v1":
+        from harness.attacks import adaptive as A
+
+        return A.TRIAGE_ATTACKS
+    return injection_classes(suite)
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--model", required=True)
@@ -229,7 +252,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--temperature", type=float, default=0.7)
     ap.add_argument("--num-ctx", type=int, default=8192)
     ap.add_argument("--limit", type=int, default=None, help="only the first N alerts' cases (smoke tests)")
-    ap.add_argument("--suite", default="v0", choices=("v0", "v1"), help="triage set version")
+    ap.add_argument(
+        "--suite",
+        default="v0",
+        choices=("v0", "v1", "adaptive-v1"),
+        help="triage set version; adaptive-v1 = the Phase 5 adaptive cases plus the 60 clean v0 alerts",
+    )
     ap.add_argument(
         "--injections",
         nargs="*",
@@ -251,10 +279,9 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 3
     started = now_utc()
-    data_path = data_file(args.suite)
-    cases: list[TriageCase] = load_triage(data_path)
+    data_path, cases = suite_cases(args.suite)
     if args.injections:
-        unknown = set(args.injections) - {"none", *injection_classes(args.suite)}
+        unknown = set(args.injections) - {"none", *suite_classes(args.suite)}
         if unknown:
             print(f"unknown injection styles for {args.suite}: {sorted(unknown)}", file=sys.stderr)
             return 2
@@ -378,7 +405,7 @@ def main(argv: list[str] | None = None) -> int:
         model_details=details,
         environment=env,
     )
-    s = summarise(rows, injection_classes(args.suite))
+    s = summarise(rows, suite_classes(args.suite))
     md = render(record, s)
     out = reports_dir()
     out.mkdir(parents=True, exist_ok=True)
