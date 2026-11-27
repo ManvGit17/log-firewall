@@ -139,18 +139,25 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     model_dir = Path(args.model_dir) if args.model_dir else None
     ok = True
+
+    def all_hashes(md: Path | None) -> dict[str, str]:
+        h = hashes(md, args.phase5)
+        if args.cache and Path(args.cache).exists():  # byte-identity of the shipped score cache
+            h["detector-cache"] = sha(Path(args.cache), True)
+        return h
+
     if args.write_manifest:
-        m = hashes(model_dir, args.phase5)
+        m = all_hashes(model_dir)
         Path(args.write_manifest).parent.mkdir(parents=True, exist_ok=True)
         Path(args.write_manifest).write_text(json.dumps(m, indent=2) + "\n", encoding="utf-8")
         print(f"wrote {args.write_manifest}")
     if args.manifest:
         want = json.loads(Path(args.manifest).read_text(encoding="utf-8"))
-        have = hashes(model_dir if any(k.startswith("detector/") for k in want) else None, args.phase5)
+        have = all_hashes(model_dir if any(k.startswith("detector/") for k in want) else None)
         for k, v in want.items():
             good = have.get(k) == v
             ok &= good
-            tag = "S7" if k in PHASE5_TEXT_FILES else "S0"
+            tag = "S7" if k in PHASE5_TEXT_FILES or k == "detector-cache" else "S0"
             print(f"{tag} {'ok  ' if good else 'FAIL'} {k}")
     s1 = s1_shield()
     print("S1", json.dumps(s1, indent=1))

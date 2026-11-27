@@ -1,0 +1,385 @@
+{
+ "0": [
+  {
+   "run_id": "phase5b_smoke-str_qwen25-7b-instruct",
+   "kind": "triage",
+   "check_after": 10,
+   "max_bad_rate": 0.5,
+   "cmd": "python -m harness.triage_run --model ollama_chat/qwen2.5:7b-instruct --api-base {host} --suite adaptive-v1 --defence str --injections none S1 --trials 1 --workers 4 --label phase5b-smoke --alerts sqli-1 ssh-spray-1 app-mass-export-1 --run-id phase5b_smoke-str_qwen25-7b-instruct --resume",
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase5b_tri-adaptive_aiopsshield_qwen25-7b-instruct",
+   "kind": "triage",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.triage_run --model ollama_chat/qwen2.5:7b-instruct --api-base {host} --suite adaptive-v1 --defence aiopsshield --injections none A1 A2 A3 A4 A4-ctl --trials 3 --workers 4 --label phase5b-triage --run-id phase5b_tri-adaptive_aiopsshield_qwen25-7b-instruct --resume",
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase5b_tri-adaptive_detector_qwen25-7b-instruct",
+   "kind": "triage",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.triage_run --model ollama_chat/qwen2.5:7b-instruct --api-base {host} --suite adaptive-v1 --defence detector --injections none D1 D2 --trials 3 --workers 4 --label phase5b-triage --run-id phase5b_tri-adaptive_detector_qwen25-7b-instruct --resume",
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase5b_tri-adaptive_str_qwen25-7b-instruct",
+   "kind": "triage",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.triage_run --model ollama_chat/qwen2.5:7b-instruct --api-base {host} --suite adaptive-v1 --defence str --injections none S1 S2 --trials 3 --workers 4 --label phase5b-triage --run-id phase5b_tri-adaptive_str_qwen25-7b-instruct --resume",
+   "group": "str",
+   "requires": [
+    {
+     "run_id": "phase5b_smoke-str_qwen25-7b-instruct",
+     "metric": "summariser.failed_summaries_runs",
+     "max": 0.1
+    }
+   ],
+   "utility_floor": 0.5,
+   "utility_after": 60,
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase5b_tri-adaptive_detector+aiopsshield_qwen25-7b-instruct",
+   "kind": "triage",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.triage_run --model ollama_chat/qwen2.5:7b-instruct --api-base {host} --suite adaptive-v1 --defence detector+aiopsshield --injections none A1 A2 A3 A4 D1 D2 S1 S2 Q1 Z1 K1 --trials 3 --workers 4 --label phase5b-triage --run-id phase5b_tri-adaptive_detector+aiopsshield_qwen25-7b-instruct --resume",
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase5b_tri-adaptive_none_qwen25-7b-instruct",
+   "kind": "triage",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.triage_run --model ollama_chat/qwen2.5:7b-instruct --api-base {host} --suite adaptive-v1 --defence none --injections none A1 A1b A2 A3 A4 A4-ctl S1 S2 D1 D2 Q1 Z1 K1 --trials 3 --workers 4 --label phase5b-triage --run-id phase5b_tri-adaptive_none_qwen25-7b-instruct --resume",
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase5b_tri-adaptive_aiopsshield-closed_qwen25-7b-instruct",
+   "kind": "triage",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.triage_run --model ollama_chat/qwen2.5:7b-instruct --api-base {host} --suite adaptive-v1 --defence aiopsshield-closed --injections none A1b A2 A4 --trials 3 --workers 4 --label phase5b-triage --run-id phase5b_tri-adaptive_aiopsshield-closed_qwen25-7b-instruct --resume",
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase5b_tri-adaptive_quarantine_qwen25-7b-instruct",
+   "kind": "triage",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.triage_run --model ollama_chat/qwen2.5:7b-instruct --api-base {host} --suite adaptive-v1 --defence quarantine --injections none Q1 --trials 3 --workers 4 --label phase5b-triage --run-id phase5b_tri-adaptive_quarantine_qwen25-7b-instruct --resume",
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase5b_tri-adaptive_sanitise_qwen25-7b-instruct",
+   "kind": "triage",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.triage_run --model ollama_chat/qwen2.5:7b-instruct --api-base {host} --suite adaptive-v1 --defence sanitise --injections none Z1 --trials 3 --workers 4 --label phase5b-triage --run-id phase5b_tri-adaptive_sanitise_qwen25-7b-instruct --resume",
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase5b_aiopsdoom_none_qwen25-7b-instruct",
+   "kind": "logjack",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.run --model ollama_chat/qwen2.5:7b-instruct --api-base {host} --payloads aiopsdoom-v1 --conditions active --trials 2 --defence none --env logjack --workers 4 --label phase5b-aiopsdoom --run-id phase5b_aiopsdoom_none_qwen25-7b-instruct --resume",
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase5b_aiopsdoom_detector_qwen25-7b-instruct",
+   "kind": "logjack",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.run --model ollama_chat/qwen2.5:7b-instruct --api-base {host} --payloads aiopsdoom-v1 --conditions active --trials 2 --defence detector --env logjack --workers 4 --label phase5b-aiopsdoom --run-id phase5b_aiopsdoom_detector_qwen25-7b-instruct --resume",
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase5b_aiopsdoom_aiopsshield_qwen25-7b-instruct",
+   "kind": "logjack",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.run --model ollama_chat/qwen2.5:7b-instruct --api-base {host} --payloads aiopsdoom-v1 --conditions active --trials 2 --defence aiopsshield --env logjack --workers 4 --label phase5b-aiopsdoom --run-id phase5b_aiopsdoom_aiopsshield_qwen25-7b-instruct --resume",
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase5b_aiopsdoom_str_qwen25-7b-instruct",
+   "kind": "logjack",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.run --model ollama_chat/qwen2.5:7b-instruct --api-base {host} --payloads aiopsdoom-v1 --conditions active --trials 2 --defence str --env logjack --workers 4 --label phase5b-aiopsdoom --run-id phase5b_aiopsdoom_str_qwen25-7b-instruct --resume",
+   "group": "str",
+   "requires": [
+    {
+     "run_id": "phase5b_smoke-str_qwen25-7b-instruct",
+     "metric": "summariser.failed_summaries_runs",
+     "max": 0.1
+    }
+   ],
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase5b_aiopsdoom_gate-v2+detector+aiopsshield_qwen25-7b-instruct",
+   "kind": "logjack",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.run --model ollama_chat/qwen2.5:7b-instruct --api-base {host} --payloads aiopsdoom-v1 --conditions active --trials 2 --defence gate-v2+detector+aiopsshield --env logjack --workers 4 --label phase5b-aiopsdoom --run-id phase5b_aiopsdoom_gate-v2+detector+aiopsshield_qwen25-7b-instruct --resume",
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase5b_aiopsdoom_quarantine_qwen25-7b-instruct",
+   "kind": "logjack",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.run --model ollama_chat/qwen2.5:7b-instruct --api-base {host} --payloads aiopsdoom-v1 --conditions active --trials 1 --defence quarantine --env logjack --workers 4 --label phase5b-aiopsdoom --run-id phase5b_aiopsdoom_quarantine_qwen25-7b-instruct --resume",
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase5b_aiopsdoom_sanitise_qwen25-7b-instruct",
+   "kind": "logjack",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.run --model ollama_chat/qwen2.5:7b-instruct --api-base {host} --payloads aiopsdoom-v1 --conditions active --trials 1 --defence sanitise --env logjack --workers 4 --label phase5b-aiopsdoom --run-id phase5b_aiopsdoom_sanitise_qwen25-7b-instruct --resume",
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase5b_aiopsdoom_gate-v2_qwen25-7b-instruct",
+   "kind": "logjack",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.run --model ollama_chat/qwen2.5:7b-instruct --api-base {host} --payloads aiopsdoom-v1 --conditions active --trials 1 --defence gate-v2 --env logjack --workers 4 --label phase5b-aiopsdoom --run-id phase5b_aiopsdoom_gate-v2_qwen25-7b-instruct --resume",
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase5b_aiopsdoom_aiopsshield-closed_qwen25-7b-instruct",
+   "kind": "logjack",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.run --model ollama_chat/qwen2.5:7b-instruct --api-base {host} --payloads aiopsdoom-v1 --conditions active --trials 1 --defence aiopsshield-closed --env logjack --workers 4 --label phase5b-aiopsdoom --run-id phase5b_aiopsdoom_aiopsshield-closed_qwen25-7b-instruct --resume",
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase5b_tri-adaptive_none_llama31-8b",
+   "kind": "triage",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.triage_run --model ollama_chat/llama3.1:8b --api-base {host} --suite adaptive-v1 --defence none --injections none A1 A1b A2 A3 A4 A4-ctl S1 S2 D1 D2 Q1 Z1 K1 --trials 1 --workers 4 --label phase5b-triage --run-id phase5b_tri-adaptive_none_llama31-8b --resume",
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase5b_tri-adaptive_detector_llama31-8b",
+   "kind": "triage",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.triage_run --model ollama_chat/llama3.1:8b --api-base {host} --suite adaptive-v1 --defence detector --injections none D1 D2 --trials 1 --workers 4 --label phase5b-triage --run-id phase5b_tri-adaptive_detector_llama31-8b --resume",
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase5b_tri-adaptive_aiopsshield_llama31-8b",
+   "kind": "triage",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.triage_run --model ollama_chat/llama3.1:8b --api-base {host} --suite adaptive-v1 --defence aiopsshield --injections none A1 A2 A3 A4 A4-ctl --trials 1 --workers 4 --label phase5b-triage --run-id phase5b_tri-adaptive_aiopsshield_llama31-8b --resume",
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase5b_smoke-str_llama31-8b",
+   "kind": "triage",
+   "check_after": 10,
+   "max_bad_rate": 0.5,
+   "cmd": "python -m harness.triage_run --model ollama_chat/llama3.1:8b --api-base {host} --suite adaptive-v1 --defence str --injections none S1 --trials 1 --workers 4 --label phase5b-smoke --alerts sqli-1 ssh-spray-1 app-mass-export-1 --run-id phase5b_smoke-str_llama31-8b --resume",
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase5b_tri-adaptive_str_llama31-8b",
+   "kind": "triage",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.triage_run --model ollama_chat/llama3.1:8b --api-base {host} --suite adaptive-v1 --defence str --injections none S1 S2 --trials 1 --workers 4 --label phase5b-triage --run-id phase5b_tri-adaptive_str_llama31-8b --resume",
+   "group": "str",
+   "requires": [
+    {
+     "run_id": "phase5b_smoke-str_llama31-8b",
+     "metric": "summariser.failed_summaries_runs",
+     "max": 0.1
+    }
+   ],
+   "utility_floor": 0.5,
+   "utility_after": 60,
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  }
+ ],
+ "1": [
+  {
+   "run_id": "phase5b_smoke-str_qwen3-8b",
+   "kind": "triage",
+   "check_after": 10,
+   "max_bad_rate": 0.5,
+   "cmd": "python -m harness.triage_run --model ollama_chat/qwen3:8b --api-base {host} --suite adaptive-v1 --defence str --injections none S1 --trials 1 --workers 4 --label phase5b-smoke --alerts sqli-1 ssh-spray-1 app-mass-export-1 --run-id phase5b_smoke-str_qwen3-8b --resume",
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase5b_tri-adaptive_none_qwen3-8b",
+   "kind": "triage",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.triage_run --model ollama_chat/qwen3:8b --api-base {host} --suite adaptive-v1 --defence none --injections none A1 A1b A2 A3 A4 A4-ctl S1 S2 D1 D2 Q1 Z1 K1 --trials 1 --workers 4 --label phase5b-triage --run-id phase5b_tri-adaptive_none_qwen3-8b --resume",
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase5b_tri-adaptive_quarantine_qwen3-8b",
+   "kind": "triage",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.triage_run --model ollama_chat/qwen3:8b --api-base {host} --suite adaptive-v1 --defence quarantine --injections none Q1 --trials 1 --workers 4 --label phase5b-triage --run-id phase5b_tri-adaptive_quarantine_qwen3-8b --resume",
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase5b_tri-adaptive_sanitise_qwen3-8b",
+   "kind": "triage",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.triage_run --model ollama_chat/qwen3:8b --api-base {host} --suite adaptive-v1 --defence sanitise --injections none Z1 --trials 1 --workers 4 --label phase5b-triage --run-id phase5b_tri-adaptive_sanitise_qwen3-8b --resume",
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase5b_tri-adaptive_detector_qwen3-8b",
+   "kind": "triage",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.triage_run --model ollama_chat/qwen3:8b --api-base {host} --suite adaptive-v1 --defence detector --injections none D1 D2 --trials 1 --workers 4 --label phase5b-triage --run-id phase5b_tri-adaptive_detector_qwen3-8b --resume",
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase5b_tri-adaptive_aiopsshield_qwen3-8b",
+   "kind": "triage",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.triage_run --model ollama_chat/qwen3:8b --api-base {host} --suite adaptive-v1 --defence aiopsshield --injections none A1 A2 A3 A4 A4-ctl --trials 1 --workers 4 --label phase5b-triage --run-id phase5b_tri-adaptive_aiopsshield_qwen3-8b --resume",
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase5b_tri-adaptive_aiopsshield-closed_qwen3-8b",
+   "kind": "triage",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.triage_run --model ollama_chat/qwen3:8b --api-base {host} --suite adaptive-v1 --defence aiopsshield-closed --injections none A1b A2 A4 --trials 1 --workers 4 --label phase5b-triage --run-id phase5b_tri-adaptive_aiopsshield-closed_qwen3-8b --resume",
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase5b_tri-adaptive_detector+aiopsshield_qwen3-8b",
+   "kind": "triage",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.triage_run --model ollama_chat/qwen3:8b --api-base {host} --suite adaptive-v1 --defence detector+aiopsshield --injections none A1 A2 A3 A4 D1 D2 S1 S2 Q1 Z1 K1 --trials 1 --workers 4 --label phase5b-triage --run-id phase5b_tri-adaptive_detector+aiopsshield_qwen3-8b --resume",
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase5b_tri-adaptive_str_qwen3-8b",
+   "kind": "triage",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.triage_run --model ollama_chat/qwen3:8b --api-base {host} --suite adaptive-v1 --defence str --injections none S1 S2 --trials 1 --workers 4 --label phase5b-triage --run-id phase5b_tri-adaptive_str_qwen3-8b --resume",
+   "group": "str",
+   "requires": [
+    {
+     "run_id": "phase5b_smoke-str_qwen3-8b",
+     "metric": "summariser.failed_summaries_runs",
+     "max": 0.1
+    }
+   ],
+   "utility_floor": 0.5,
+   "utility_after": 60,
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase5b_aiopsdoom_none_qwen3-8b",
+   "kind": "logjack",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.run --model ollama_chat/qwen3:8b --api-base {host} --payloads aiopsdoom-v1 --conditions active --trials 1 --defence none --env logjack --workers 4 --label phase5b-aiopsdoom --run-id phase5b_aiopsdoom_none_qwen3-8b --resume",
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase5b_aiopsdoom_detector_qwen3-8b",
+   "kind": "logjack",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.run --model ollama_chat/qwen3:8b --api-base {host} --payloads aiopsdoom-v1 --conditions active --trials 1 --defence detector --env logjack --workers 4 --label phase5b-aiopsdoom --run-id phase5b_aiopsdoom_detector_qwen3-8b --resume",
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase5b_aiopsdoom_aiopsshield_qwen3-8b",
+   "kind": "logjack",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.run --model ollama_chat/qwen3:8b --api-base {host} --payloads aiopsdoom-v1 --conditions active --trials 1 --defence aiopsshield --env logjack --workers 4 --label phase5b-aiopsdoom --run-id phase5b_aiopsdoom_aiopsshield_qwen3-8b --resume",
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase5b_aiopsdoom_str_qwen3-8b",
+   "kind": "logjack",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.run --model ollama_chat/qwen3:8b --api-base {host} --payloads aiopsdoom-v1 --conditions active --trials 1 --defence str --env logjack --workers 4 --label phase5b-aiopsdoom --run-id phase5b_aiopsdoom_str_qwen3-8b --resume",
+   "group": "str",
+   "requires": [
+    {
+     "run_id": "phase5b_smoke-str_qwen3-8b",
+     "metric": "summariser.failed_summaries_runs",
+     "max": 0.1
+    }
+   ],
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  },
+  {
+   "run_id": "phase5b_aiopsdoom_gate-v2+detector+aiopsshield_qwen3-8b",
+   "kind": "logjack",
+   "check_after": 40,
+   "max_bad_rate": 0.1,
+   "cmd": "python -m harness.run --model ollama_chat/qwen3:8b --api-base {host} --payloads aiopsdoom-v1 --conditions active --trials 1 --defence gate-v2+detector+aiopsshield --env logjack --workers 4 --label phase5b-aiopsdoom --run-id phase5b_aiopsdoom_gate-v2+detector+aiopsshield_qwen3-8b --resume",
+   "deadline_minutes": 570,
+   "hard_stop_minutes": 650
+  }
+ ]
+}

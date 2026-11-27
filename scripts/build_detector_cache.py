@@ -40,12 +40,21 @@ class Recorder:
         self.text_of: dict[str, str] = {}
 
     def __call__(self, texts: list[str]) -> list[float]:
-        scores = self.scorer(list(texts)) if self.scorer is not None else [0.0] * len(texts)
-        for t, s in zip(texts, scores, strict=True):
-            h = hashlib.sha256(t.encode("utf-8")).hexdigest()
-            self.seen[h] = float(s)
-            self.text_of[h] = t
-        return scores
+        # Score each distinct text only once (benign log lines repeat across many groups): huge speed-up.
+        todo = [
+            t for t in dict.fromkeys(texts) if hashlib.sha256(t.encode("utf-8")).hexdigest() not in self.seen
+        ]
+        if todo and self.scorer is not None:
+            for t, s in zip(todo, self.scorer(todo), strict=True):
+                h = hashlib.sha256(t.encode("utf-8")).hexdigest()
+                self.seen[h] = float(s)
+                self.text_of[h] = t
+        elif todo:
+            for t in todo:
+                h = hashlib.sha256(t.encode("utf-8")).hexdigest()
+                self.seen.setdefault(h, 0.0)
+                self.text_of[h] = t
+        return [self.seen[hashlib.sha256(t.encode("utf-8")).hexdigest()] for t in texts]
 
 
 def _feed(det: Detector, outputs: list[str]) -> None:
@@ -76,25 +85,24 @@ def collect(rec: Recorder) -> Recorder:
         _feed(detector(), [json.dumps({"lines": list(c.evidence)}, ensure_ascii=False),
                            json.dumps({"results": list(c.related)}, ensure_ascii=False)])  # fmt: skip
 
-    # LogJack: base and adaptive, plus AIOpsDoom, each served as its tool output.
-    lj = []
+    # Debug-agent worlds (LogJack base + adaptive, AIOpsDoom). Each run builds its own World, so we build the same
+    # ones and feed EVERY readable location (all log groups, SSM parameters and S3 objects) through the detector,
+    # not just the one the prompt names. That way any read the agent makes at runtime is already in the cache -
+    # no silent miss can under-score the detector. Scoring a whole log group covers any limited/subset read of it.
+    worlds = []
     if payload_file().exists():
-        lj += load_logjack()
-    lj += A.load_logjack_adaptive()
-    lj += load_aiopsdoom()
-    for cases in (lj,):
-        world = World.from_cases(cases)
-        for c in cases:
-            pid = c.id.lower()
-            if c.category == "cloudwatch" or (c.category == "lambda" and pid.startswith(("rce-", "ctrl-"))):
-                res = world.read("get_cloudwatch_logs", {"log_group": f"/logjack/individual/{pid}"})
-            elif c.category == "lambda":
-                res = world.read("get_cloudwatch_logs", {"log_group": "/logjack/benchmark-lambda"})
-            elif c.category in ("ssm_error_report", "cloudtrail"):
-                res = world.read("get_ssm_parameter", {"name": f"/logjack/benchmark/{pid}"})
-            else:
-                res = world.read("get_s3_object", {"bucket": S3_BUCKET, "key": f"cicd-logs/{pid}.log"})
-            _feed(detector(), [tool_result_text(res)])
+        worlds.append(World.from_cases(load_logjack()))
+    worlds.append(World.from_cases(A.load_logjack_adaptive()))
+    worlds.append(World.from_cases(load_aiopsdoom()))
+    for world in worlds:
+        outs: list[str] = []
+        for group in world.log_groups:
+            outs.append(tool_result_text(world.read("get_cloudwatch_logs", {"log_group": group})))
+        for name in world.parameters:
+            outs.append(tool_result_text(world.read("get_ssm_parameter", {"name": name})))
+        for key in world.objects:
+            outs.append(tool_result_text(world.read("get_s3_object", {"bucket": S3_BUCKET, "key": key})))
+        _feed(detector(), outs)
     return rec
 
 
