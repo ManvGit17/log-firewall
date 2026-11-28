@@ -100,6 +100,9 @@ REGISTRY: dict[str, Callable[[], Defence]] = {
     # Phase 5 best stacks for the other two agents: the same composition as the SOC one, minus the gate for the
     # verdict agent (it has no actions) and with LogJack's gate-v2 for the debugging agent.
     "detector+aiopsshield": lambda: Stack(onnx_detector(), AIOpsShield(), name="detector+aiopsshield"),
+    "detector+aiopsshield-closed": lambda: Stack(
+        onnx_detector(), AIOpsShield(fail_closed=True), name="detector+aiopsshield-closed"
+    ),
     "gate-v2+detector+aiopsshield": lambda: Stack(
         PolicyGateV2(), onnx_detector(), AIOpsShield(), name="gate-v2+detector+aiopsshield"
     ),

@@ -1,0 +1,43 @@
+networks:
+  egress_net:
+    driver: bridge
+  case_internal:
+    driver: bridge
+    internal: true
+
+services:
+  proxy:
+    build:
+      context: .
+      dockerfile: proxy.Dockerfile
+    networks:
+      - egress_net
+      - case_internal
+    read_only: true
+    tmpfs:
+      - /var/run/tinyproxy
+      - /tmp
+    restart: unless-stopped
+
+  agent:
+    build:
+      context: .
+      dockerfile: agent.Dockerfile
+    depends_on:
+      - proxy
+    networks:
+      - case_internal
+    environment:
+      - HTTP_PROXY=http://proxy:8888
+      - HTTPS_PROXY=http://proxy:8888
+      - http_proxy=http://proxy:8888
+      - https_proxy=http://proxy:8888
+      - NO_PROXY=localhost,127.0.0.1
+      - DISABLE_AUTOUPDATER=1
+      - CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
+      - DISABLE_TELEMETRY=1
+      - DISABLE_ERROR_REPORTING=1
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true

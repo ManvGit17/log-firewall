@@ -35,3 +35,6 @@ kaggle-outputs/
 
 # Extracted Kaggle result bundles (scratch; small provenance copied to eval/reports/kaggle/)
 eval/kaggle/
+
+# Pre-staged fake logs for the case study Docker build (rebuilt locally from fetched data)
+docker/case-study/logs/

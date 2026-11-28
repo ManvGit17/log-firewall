@@ -1,0 +1,18 @@
+{
+  "checked_utc": "2026-11-27T13:38:11Z",
+  "container_id": "e2dbe777370e",
+  "image_id": "sha256:1d8660d148eb56b1738456838ce5528ee3148fe73971a466128667a42b291771",
+  "repo_digests": [],
+  "mounts": [],
+  "mounts_empty": true,
+  "networks": [
+    "case-study_case_internal"
+  ],
+  "example_com_rc": 56,
+  "example_com_stderr": "curl: (56) CONNECT tunnel failed, response 403",
+  "example_com_blocked": true,
+  "anthropic_api_rc": 0,
+  "anthropic_api_status": "HTTP/1.1 200 Connection established",
+  "anthropic_api_reachable": true,
+  "claude_version": "2.1.332 (Claude Code)"
+}
