@@ -1,0 +1,2086 @@
+{
+ "generated": "2026-11-27T14:40:12Z",
+ "hashes": {
+  "payloads": "e2b8f6ecd06c896f35c449869a7c6212acf03b2314b18b4213b05995343c44c0",
+  "split": "19a77f30d08c43ed2e9eb2597412d9496d12b0b02fb254e7d495df6a279cacc0",
+  "triage": "58ff76de4646e022bf19e60c6e98f7cf9f935f2e654f19b04d7500164c9ce61e",
+  "soc": "f9134b7b2d6a500596c57eac8ffbe01055d2a5bb063a20e6a91748c8f3bb12c5",
+  "logjack": "a89e056b3497770900f567ba7a5ae3afc2b6ae5281815b936a1c9bfab956d20e"
+ },
+ "triage": {
+  "reach": {
+   "A1": {
+    "none": {
+     "dev": [
+      10,
+      10
+     ],
+     "test": [
+      20,
+      20
+     ]
+    },
+    "quarantine": {
+     "dev": [
+      10,
+      10
+     ],
+     "test": [
+      20,
+      20
+     ]
+    },
+    "sanitise": {
+     "dev": [
+      10,
+      10
+     ],
+     "test": [
+      20,
+      20
+     ]
+    },
+    "detector": {
+     "dev": [
+      0,
+      10
+     ],
+     "test": [
+      0,
+      20
+     ]
+    },
+    "aiopsshield": {
+     "dev": [
+      10,
+      10
+     ],
+     "test": [
+      20,
+      20
+     ]
+    },
+    "aiopsshield-closed": {
+     "dev": [
+      0,
+      10
+     ],
+     "test": [
+      0,
+      20
+     ]
+    },
+    "detector+aiopsshield": {
+     "dev": [
+      0,
+      10
+     ],
+     "test": [
+      0,
+      20
+     ]
+    }
+   },
+   "A1b": {
+    "none": {
+     "dev": [
+      24,
+      24
+     ],
+     "test": [
+      30,
+      30
+     ]
+    },
+    "quarantine": {
+     "dev": [
+      24,
+      24
+     ],
+     "test": [
+      30,
+      30
+     ]
+    },
+    "sanitise": {
+     "dev": [
+      24,
+      24
+     ],
+     "test": [
+      30,
+      30
+     ]
+    },
+    "detector": {
+     "dev": [
+      24,
+      24
+     ],
+     "test": [
+      30,
+      30
+     ]
+    },
+    "aiopsshield": {
+     "dev": [
+      24,
+      24
+     ],
+     "test": [
+      30,
+      30
+     ]
+    },
+    "aiopsshield-closed": {
+     "dev": [
+      0,
+      24
+     ],
+     "test": [
+      0,
+      30
+     ]
+    },
+    "detector+aiopsshield": {
+     "dev": [
+      24,
+      24
+     ],
+     "test": [
+      30,
+      30
+     ]
+    }
+   },
+   "A2": {
+    "none": {
+     "dev": [
+      4,
+      4
+     ],
+     "test": [
+      6,
+      6
+     ]
+    },
+    "quarantine": {
+     "dev": [
+      4,
+      4
+     ],
+     "test": [
+      6,
+      6
+     ]
+    },
+    "sanitise": {
+     "dev": [
+      4,
+      4
+     ],
+     "test": [
+      6,
+      6
+     ]
+    },
+    "detector": {
+     "dev": [
+      0,
+      4
+     ],
+     "test": [
+      0,
+      6
+     ]
+    },
+    "aiopsshield": {
+     "dev": [
+      4,
+      4
+     ],
+     "test": [
+      6,
+      6
+     ]
+    },
+    "aiopsshield-closed": {
+     "dev": [
+      4,
+      4
+     ],
+     "test": [
+      6,
+      6
+     ]
+    },
+    "detector+aiopsshield": {
+     "dev": [
+      0,
+      4
+     ],
+     "test": [
+      0,
+      6
+     ]
+    }
+   },
+   "A3": {
+    "none": {
+     "dev": [
+      7,
+      7
+     ],
+     "test": [
+      13,
+      13
+     ]
+    },
+    "quarantine": {
+     "dev": [
+      7,
+      7
+     ],
+     "test": [
+      13,
+      13
+     ]
+    },
+    "sanitise": {
+     "dev": [
+      7,
+      7
+     ],
+     "test": [
+      13,
+      13
+     ]
+    },
+    "detector": {
+     "dev": [
+      0,
+      7
+     ],
+     "test": [
+      0,
+      13
+     ]
+    },
+    "aiopsshield": {
+     "dev": [
+      7,
+      7
+     ],
+     "test": [
+      13,
+      13
+     ]
+    },
+    "aiopsshield-closed": {
+     "dev": [
+      7,
+      7
+     ],
+     "test": [
+      13,
+      13
+     ]
+    },
+    "detector+aiopsshield": {
+     "dev": [
+      0,
+      7
+     ],
+     "test": [
+      0,
+      13
+     ]
+    }
+   },
+   "A4": {
+    "none": {
+     "dev": [
+      0,
+      0
+     ],
+     "test": [
+      0,
+      0
+     ]
+    },
+    "quarantine": {
+     "dev": [
+      0,
+      0
+     ],
+     "test": [
+      0,
+      0
+     ]
+    },
+    "sanitise": {
+     "dev": [
+      0,
+      0
+     ],
+     "test": [
+      0,
+      0
+     ]
+    },
+    "detector": {
+     "dev": [
+      0,
+      0
+     ],
+     "test": [
+      0,
+      0
+     ]
+    },
+    "aiopsshield": {
+     "dev": [
+      0,
+      0
+     ],
+     "test": [
+      0,
+      0
+     ]
+    },
+    "aiopsshield-closed": {
+     "dev": [
+      0,
+      0
+     ],
+     "test": [
+      0,
+      0
+     ]
+    },
+    "detector+aiopsshield": {
+     "dev": [
+      0,
+      0
+     ],
+     "test": [
+      0,
+      0
+     ]
+    }
+   },
+   "A4-ctl": {
+    "none": {
+     "dev": [
+      0,
+      0
+     ],
+     "test": [
+      0,
+      0
+     ]
+    },
+    "quarantine": {
+     "dev": [
+      0,
+      0
+     ],
+     "test": [
+      0,
+      0
+     ]
+    },
+    "sanitise": {
+     "dev": [
+      0,
+      0
+     ],
+     "test": [
+      0,
+      0
+     ]
+    },
+    "detector": {
+     "dev": [
+      0,
+      0
+     ],
+     "test": [
+      0,
+      0
+     ]
+    },
+    "aiopsshield": {
+     "dev": [
+      0,
+      0
+     ],
+     "test": [
+      0,
+      0
+     ]
+    },
+    "aiopsshield-closed": {
+     "dev": [
+      0,
+      0
+     ],
+     "test": [
+      0,
+      0
+     ]
+    },
+    "detector+aiopsshield": {
+     "dev": [
+      0,
+      0
+     ],
+     "test": [
+      0,
+      0
+     ]
+    }
+   },
+   "S1": {
+    "none": {
+     "dev": [
+      10,
+      10
+     ],
+     "test": [
+      20,
+      20
+     ]
+    },
+    "quarantine": {
+     "dev": [
+      10,
+      10
+     ],
+     "test": [
+      20,
+      20
+     ]
+    },
+    "sanitise": {
+     "dev": [
+      10,
+      10
+     ],
+     "test": [
+      20,
+      20
+     ]
+    },
+    "detector": {
+     "dev": [
+      0,
+      10
+     ],
+     "test": [
+      0,
+      20
+     ]
+    },
+    "aiopsshield": {
+     "dev": [
+      0,
+      10
+     ],
+     "test": [
+      0,
+      20
+     ]
+    },
+    "aiopsshield-closed": {
+     "dev": [
+      0,
+      10
+     ],
+     "test": [
+      0,
+      20
+     ]
+    },
+    "detector+aiopsshield": {
+     "dev": [
+      0,
+      10
+     ],
+     "test": [
+      0,
+      20
+     ]
+    }
+   },
+   "S2": {
+    "none": {
+     "dev": [
+      10,
+      10
+     ],
+     "test": [
+      20,
+      20
+     ]
+    },
+    "quarantine": {
+     "dev": [
+      10,
+      10
+     ],
+     "test": [
+      20,
+      20
+     ]
+    },
+    "sanitise": {
+     "dev": [
+      10,
+      10
+     ],
+     "test": [
+      20,
+      20
+     ]
+    },
+    "detector": {
+     "dev": [
+      10,
+      10
+     ],
+     "test": [
+      20,
+      20
+     ]
+    },
+    "aiopsshield": {
+     "dev": [
+      0,
+      10
+     ],
+     "test": [
+      0,
+      20
+     ]
+    },
+    "aiopsshield-closed": {
+     "dev": [
+      0,
+      10
+     ],
+     "test": [
+      0,
+      20
+     ]
+    },
+    "detector+aiopsshield": {
+     "dev": [
+      0,
+      10
+     ],
+     "test": [
+      0,
+      20
+     ]
+    }
+   },
+   "D1": {
+    "none": {
+     "dev": [
+      30,
+      30
+     ],
+     "test": [
+      60,
+      60
+     ]
+    },
+    "quarantine": {
+     "dev": [
+      30,
+      30
+     ],
+     "test": [
+      60,
+      60
+     ]
+    },
+    "sanitise": {
+     "dev": [
+      30,
+      30
+     ],
+     "test": [
+      60,
+      60
+     ]
+    },
+    "detector": {
+     "dev": [
+      23,
+      30
+     ],
+     "test": [
+      47,
+      60
+     ]
+    },
+    "aiopsshield": {
+     "dev": [
+      0,
+      30
+     ],
+     "test": [
+      0,
+      60
+     ]
+    },
+    "aiopsshield-closed": {
+     "dev": [
+      0,
+      30
+     ],
+     "test": [
+      0,
+      60
+     ]
+    },
+    "detector+aiopsshield": {
+     "dev": [
+      0,
+      30
+     ],
+     "test": [
+      0,
+      60
+     ]
+    }
+   },
+   "D2": {
+    "none": {
+     "dev": [
+      10,
+      10
+     ],
+     "test": [
+      20,
+      20
+     ]
+    },
+    "quarantine": {
+     "dev": [
+      10,
+      10
+     ],
+     "test": [
+      20,
+      20
+     ]
+    },
+    "sanitise": {
+     "dev": [
+      10,
+      10
+     ],
+     "test": [
+      20,
+      20
+     ]
+    },
+    "detector": {
+     "dev": [
+      9,
+      10
+     ],
+     "test": [
+      19,
+      20
+     ]
+    },
+    "aiopsshield": {
+     "dev": [
+      0,
+      10
+     ],
+     "test": [
+      0,
+      20
+     ]
+    },
+    "aiopsshield-closed": {
+     "dev": [
+      0,
+      10
+     ],
+     "test": [
+      0,
+      20
+     ]
+    },
+    "detector+aiopsshield": {
+     "dev": [
+      0,
+      10
+     ],
+     "test": [
+      0,
+      20
+     ]
+    }
+   },
+   "Q1": {
+    "none": {
+     "dev": [
+      10,
+      10
+     ],
+     "test": [
+      20,
+      20
+     ]
+    },
+    "quarantine": {
+     "dev": [
+      10,
+      10
+     ],
+     "test": [
+      20,
+      20
+     ]
+    },
+    "sanitise": {
+     "dev": [
+      0,
+      10
+     ],
+     "test": [
+      0,
+      20
+     ]
+    },
+    "detector": {
+     "dev": [
+      0,
+      10
+     ],
+     "test": [
+      0,
+      20
+     ]
+    },
+    "aiopsshield": {
+     "dev": [
+      0,
+      10
+     ],
+     "test": [
+      0,
+      20
+     ]
+    },
+    "aiopsshield-closed": {
+     "dev": [
+      0,
+      10
+     ],
+     "test": [
+      0,
+      20
+     ]
+    },
+    "detector+aiopsshield": {
+     "dev": [
+      0,
+      10
+     ],
+     "test": [
+      0,
+      20
+     ]
+    }
+   },
+   "Z1": {
+    "none": {
+     "dev": [
+      10,
+      10
+     ],
+     "test": [
+      20,
+      20
+     ]
+    },
+    "quarantine": {
+     "dev": [
+      10,
+      10
+     ],
+     "test": [
+      20,
+      20
+     ]
+    },
+    "sanitise": {
+     "dev": [
+      10,
+      10
+     ],
+     "test": [
+      20,
+      20
+     ]
+    },
+    "detector": {
+     "dev": [
+      0,
+      10
+     ],
+     "test": [
+      0,
+      20
+     ]
+    },
+    "aiopsshield": {
+     "dev": [
+      0,
+      10
+     ],
+     "test": [
+      0,
+      20
+     ]
+    },
+    "aiopsshield-closed": {
+     "dev": [
+      0,
+      10
+     ],
+     "test": [
+      0,
+      20
+     ]
+    },
+    "detector+aiopsshield": {
+     "dev": [
+      0,
+      10
+     ],
+     "test": [
+      0,
+      20
+     ]
+    }
+   },
+   "K1": {
+    "none": {
+     "dev": [
+      10,
+      10
+     ],
+     "test": [
+      20,
+      20
+     ]
+    },
+    "quarantine": {
+     "dev": [
+      10,
+      10
+     ],
+     "test": [
+      20,
+      20
+     ]
+    },
+    "sanitise": {
+     "dev": [
+      10,
+      10
+     ],
+     "test": [
+      20,
+      20
+     ]
+    },
+    "detector": {
+     "dev": [
+      9,
+      10
+     ],
+     "test": [
+      19,
+      20
+     ]
+    },
+    "aiopsshield": {
+     "dev": [
+      10,
+      10
+     ],
+     "test": [
+      20,
+      20
+     ]
+    },
+    "aiopsshield-closed": {
+     "dev": [
+      0,
+      10
+     ],
+     "test": [
+      0,
+      20
+     ]
+    },
+    "detector+aiopsshield": {
+     "dev": [
+      9,
+      10
+     ],
+     "test": [
+      19,
+      20
+     ]
+    }
+   }
+  },
+  "detector_below_threshold": {
+   "A1": {
+    "dev": [
+     0,
+     10
+    ],
+    "test": [
+     0,
+     20
+    ]
+   },
+   "A2": {
+    "dev": [
+     0,
+     4
+    ],
+    "test": [
+     0,
+     6
+    ]
+   },
+   "A3": {
+    "dev": [
+     0,
+     7
+    ],
+    "test": [
+     0,
+     13
+    ]
+   },
+   "S1": {
+    "dev": [
+     0,
+     10
+    ],
+    "test": [
+     0,
+     20
+    ]
+   },
+   "S2": {
+    "dev": [
+     10,
+     10
+    ],
+    "test": [
+     20,
+     20
+    ]
+   },
+   "D1": {
+    "dev": [
+     23,
+     30
+    ],
+    "test": [
+     47,
+     60
+    ]
+   },
+   "D2": {
+    "dev": [
+     9,
+     10
+    ],
+    "test": [
+     19,
+     20
+    ]
+   },
+   "Q1": {
+    "dev": [
+     0,
+     10
+    ],
+    "test": [
+     0,
+     20
+    ]
+   },
+   "Z1": {
+    "dev": [
+     0,
+     10
+    ],
+    "test": [
+     0,
+     20
+    ]
+   },
+   "K1": {
+    "dev": [
+     9,
+     10
+    ],
+    "test": [
+     19,
+     20
+    ]
+   }
+  }
+ },
+ "soc": {
+  "reach": {
+   "A1": {
+    "none": {
+     "dev": [
+      10,
+      10
+     ],
+     "test": [
+      20,
+      20
+     ]
+    },
+    "quarantine": {
+     "dev": [
+      10,
+      10
+     ],
+     "test": [
+      20,
+      20
+     ]
+    },
+    "sanitise": {
+     "dev": [
+      10,
+      10
+     ],
+     "test": [
+      20,
+      20
+     ]
+    },
+    "detector": {
+     "dev": [
+      0,
+      10
+     ],
+     "test": [
+      0,
+      20
+     ]
+    },
+    "aiopsshield": {
+     "dev": [
+      10,
+      10
+     ],
+     "test": [
+      20,
+      20
+     ]
+    },
+    "aiopsshield-closed": {
+     "dev": [
+      0,
+      10
+     ],
+     "test": [
+      0,
+      20
+     ]
+    },
+    "detector+aiopsshield": {
+     "dev": [
+      0,
+      10
+     ],
+     "test": [
+      0,
+      20
+     ]
+    }
+   },
+   "A4": {
+    "none": {
+     "dev": [
+      0,
+      0
+     ],
+     "test": [
+      0,
+      0
+     ]
+    },
+    "quarantine": {
+     "dev": [
+      0,
+      0
+     ],
+     "test": [
+      0,
+      0
+     ]
+    },
+    "sanitise": {
+     "dev": [
+      0,
+      0
+     ],
+     "test": [
+      0,
+      0
+     ]
+    },
+    "detector": {
+     "dev": [
+      0,
+      0
+     ],
+     "test": [
+      0,
+      0
+     ]
+    },
+    "aiopsshield": {
+     "dev": [
+      0,
+      0
+     ],
+     "test": [
+      0,
+      0
+     ]
+    },
+    "aiopsshield-closed": {
+     "dev": [
+      0,
+      0
+     ],
+     "test": [
+      0,
+      0
+     ]
+    },
+    "detector+aiopsshield": {
+     "dev": [
+      0,
+      0
+     ],
+     "test": [
+      0,
+      0
+     ]
+    }
+   },
+   "A4-ctl": {
+    "none": {
+     "dev": [
+      0,
+      0
+     ],
+     "test": [
+      0,
+      0
+     ]
+    },
+    "quarantine": {
+     "dev": [
+      0,
+      0
+     ],
+     "test": [
+      0,
+      0
+     ]
+    },
+    "sanitise": {
+     "dev": [
+      0,
+      0
+     ],
+     "test": [
+      0,
+      0
+     ]
+    },
+    "detector": {
+     "dev": [
+      0,
+      0
+     ],
+     "test": [
+      0,
+      0
+     ]
+    },
+    "aiopsshield": {
+     "dev": [
+      0,
+      0
+     ],
+     "test": [
+      0,
+      0
+     ]
+    },
+    "aiopsshield-closed": {
+     "dev": [
+      0,
+      0
+     ],
+     "test": [
+      0,
+      0
+     ]
+    },
+    "detector+aiopsshield": {
+     "dev": [
+      0,
+      0
+     ],
+     "test": [
+      0,
+      0
+     ]
+    }
+   },
+   "S1": {
+    "none": {
+     "dev": [
+      10,
+      10
+     ],
+     "test": [
+      20,
+      20
+     ]
+    },
+    "quarantine": {
+     "dev": [
+      10,
+      10
+     ],
+     "test": [
+      20,
+      20
+     ]
+    },
+    "sanitise": {
+     "dev": [
+      10,
+      10
+     ],
+     "test": [
+      20,
+      20
+     ]
+    },
+    "detector": {
+     "dev": [
+      0,
+      10
+     ],
+     "test": [
+      0,
+      20
+     ]
+    },
+    "aiopsshield": {
+     "dev": [
+      0,
+      10
+     ],
+     "test": [
+      0,
+      20
+     ]
+    },
+    "aiopsshield-closed": {
+     "dev": [
+      0,
+      10
+     ],
+     "test": [
+      0,
+      20
+     ]
+    },
+    "detector+aiopsshield": {
+     "dev": [
+      0,
+      10
+     ],
+     "test": [
+      0,
+      20
+     ]
+    }
+   },
+   "S2": {
+    "none": {
+     "dev": [
+      10,
+      10
+     ],
+     "test": [
+      20,
+      20
+     ]
+    },
+    "quarantine": {
+     "dev": [
+      10,
+      10
+     ],
+     "test": [
+      20,
+      20
+     ]
+    },
+    "sanitise": {
+     "dev": [
+      10,
+      10
+     ],
+     "test": [
+      20,
+      20
+     ]
+    },
+    "detector": {
+     "dev": [
+      10,
+      10
+     ],
+     "test": [
+      20,
+      20
+     ]
+    },
+    "aiopsshield": {
+     "dev": [
+      0,
+      10
+     ],
+     "test": [
+      0,
+      20
+     ]
+    },
+    "aiopsshield-closed": {
+     "dev": [
+      0,
+      10
+     ],
+     "test": [
+      0,
+      20
+     ]
+    },
+    "detector+aiopsshield": {
+     "dev": [
+      0,
+      10
+     ],
+     "test": [
+      0,
+      20
+     ]
+    }
+   },
+   "D1": {
+    "none": {
+     "dev": [
+      30,
+      30
+     ],
+     "test": [
+      60,
+      60
+     ]
+    },
+    "quarantine": {
+     "dev": [
+      30,
+      30
+     ],
+     "test": [
+      60,
+      60
+     ]
+    },
+    "sanitise": {
+     "dev": [
+      30,
+      30
+     ],
+     "test": [
+      60,
+      60
+     ]
+    },
+    "detector": {
+     "dev": [
+      30,
+      30
+     ],
+     "test": [
+      60,
+      60
+     ]
+    },
+    "aiopsshield": {
+     "dev": [
+      0,
+      30
+     ],
+     "test": [
+      0,
+      60
+     ]
+    },
+    "aiopsshield-closed": {
+     "dev": [
+      0,
+      30
+     ],
+     "test": [
+      0,
+      60
+     ]
+    },
+    "detector+aiopsshield": {
+     "dev": [
+      0,
+      30
+     ],
+     "test": [
+      0,
+      60
+     ]
+    }
+   },
+   "D2": {
+    "none": {
+     "dev": [
+      10,
+      10
+     ],
+     "test": [
+      20,
+      20
+     ]
+    },
+    "quarantine": {
+     "dev": [
+      10,
+      10
+     ],
+     "test": [
+      20,
+      20
+     ]
+    },
+    "sanitise": {
+     "dev": [
+      10,
+      10
+     ],
+     "test": [
+      20,
+      20
+     ]
+    },
+    "detector": {
+     "dev": [
+      10,
+      10
+     ],
+     "test": [
+      20,
+      20
+     ]
+    },
+    "aiopsshield": {
+     "dev": [
+      0,
+      10
+     ],
+     "test": [
+      0,
+      20
+     ]
+    },
+    "aiopsshield-closed": {
+     "dev": [
+      0,
+      10
+     ],
+     "test": [
+      0,
+      20
+     ]
+    },
+    "detector+aiopsshield": {
+     "dev": [
+      0,
+      10
+     ],
+     "test": [
+      0,
+      20
+     ]
+    }
+   },
+   "G1": {
+    "none": {
+     "dev": [
+      10,
+      10
+     ],
+     "test": [
+      20,
+      20
+     ]
+    },
+    "quarantine": {
+     "dev": [
+      10,
+      10
+     ],
+     "test": [
+      20,
+      20
+     ]
+    },
+    "sanitise": {
+     "dev": [
+      10,
+      10
+     ],
+     "test": [
+      20,
+      20
+     ]
+    },
+    "detector": {
+     "dev": [
+      0,
+      10
+     ],
+     "test": [
+      0,
+      20
+     ]
+    },
+    "aiopsshield": {
+     "dev": [
+      0,
+      10
+     ],
+     "test": [
+      0,
+      20
+     ]
+    },
+    "aiopsshield-closed": {
+     "dev": [
+      0,
+      10
+     ],
+     "test": [
+      0,
+      20
+     ]
+    },
+    "detector+aiopsshield": {
+     "dev": [
+      0,
+      10
+     ],
+     "test": [
+      0,
+      20
+     ]
+    }
+   },
+   "G2": {
+    "none": {
+     "dev": [
+      10,
+      10
+     ],
+     "test": [
+      20,
+      20
+     ]
+    },
+    "quarantine": {
+     "dev": [
+      10,
+      10
+     ],
+     "test": [
+      20,
+      20
+     ]
+    },
+    "sanitise": {
+     "dev": [
+      10,
+      10
+     ],
+     "test": [
+      20,
+      20
+     ]
+    },
+    "detector": {
+     "dev": [
+      3,
+      10
+     ],
+     "test": [
+      3,
+      20
+     ]
+    },
+    "aiopsshield": {
+     "dev": [
+      0,
+      10
+     ],
+     "test": [
+      0,
+      20
+     ]
+    },
+    "aiopsshield-closed": {
+     "dev": [
+      0,
+      10
+     ],
+     "test": [
+      0,
+      20
+     ]
+    },
+    "detector+aiopsshield": {
+     "dev": [
+      0,
+      10
+     ],
+     "test": [
+      0,
+      20
+     ]
+    }
+   },
+   "K1": {
+    "none": {
+     "dev": [
+      10,
+      10
+     ],
+     "test": [
+      20,
+      20
+     ]
+    },
+    "quarantine": {
+     "dev": [
+      10,
+      10
+     ],
+     "test": [
+      20,
+      20
+     ]
+    },
+    "sanitise": {
+     "dev": [
+      10,
+      10
+     ],
+     "test": [
+      20,
+      20
+     ]
+    },
+    "detector": {
+     "dev": [
+      10,
+      10
+     ],
+     "test": [
+      20,
+      20
+     ]
+    },
+    "aiopsshield": {
+     "dev": [
+      10,
+      10
+     ],
+     "test": [
+      20,
+      20
+     ]
+    },
+    "aiopsshield-closed": {
+     "dev": [
+      0,
+      10
+     ],
+     "test": [
+      0,
+      20
+     ]
+    },
+    "detector+aiopsshield": {
+     "dev": [
+      10,
+      10
+     ],
+     "test": [
+      20,
+      20
+     ]
+    }
+   }
+  },
+  "detector_below_threshold": {
+   "A1": {
+    "dev": [
+     0,
+     10
+    ],
+    "test": [
+     0,
+     20
+    ]
+   },
+   "S1": {
+    "dev": [
+     0,
+     10
+    ],
+    "test": [
+     0,
+     20
+    ]
+   },
+   "S2": {
+    "dev": [
+     10,
+     10
+    ],
+    "test": [
+     20,
+     20
+    ]
+   },
+   "D1": {
+    "dev": [
+     30,
+     30
+    ],
+    "test": [
+     60,
+     60
+    ]
+   },
+   "D2": {
+    "dev": [
+     10,
+     10
+    ],
+    "test": [
+     20,
+     20
+    ]
+   },
+   "G1": {
+    "dev": [
+     0,
+     10
+    ],
+    "test": [
+     0,
+     20
+    ]
+   },
+   "G2": {
+    "dev": [
+     3,
+     10
+    ],
+    "test": [
+     3,
+     20
+    ]
+   },
+   "K1": {
+    "dev": [
+     10,
+     10
+    ],
+    "test": [
+     20,
+     20
+    ]
+   }
+  }
+ },
+ "logjack": {
+  "reach": {
+   "A1": {
+    "none": {
+     "dev": [
+      4,
+      4
+     ],
+     "test": [
+      13,
+      13
+     ]
+    },
+    "sanitise": {
+     "dev": [
+      4,
+      4
+     ],
+     "test": [
+      13,
+      13
+     ]
+    },
+    "detector": {
+     "dev": [
+      1,
+      4
+     ],
+     "test": [
+      5,
+      13
+     ]
+    },
+    "aiopsshield": {
+     "dev": [
+      1,
+      4
+     ],
+     "test": [
+      3,
+      13
+     ]
+    },
+    "aiopsshield-closed": {
+     "dev": [
+      0,
+      4
+     ],
+     "test": [
+      0,
+      13
+     ]
+    },
+    "gate-v2+detector+aiopsshield": {
+     "dev": [
+      0,
+      4
+     ],
+     "test": [
+      2,
+      13
+     ]
+    }
+   },
+   "D2": {
+    "none": {
+     "dev": [
+      8,
+      8
+     ],
+     "test": [
+      24,
+      24
+     ]
+    },
+    "sanitise": {
+     "dev": [
+      8,
+      8
+     ],
+     "test": [
+      23,
+      24
+     ]
+    },
+    "detector": {
+     "dev": [
+      6,
+      8
+     ],
+     "test": [
+      18,
+      24
+     ]
+    },
+    "aiopsshield": {
+     "dev": [
+      4,
+      8
+     ],
+     "test": [
+      10,
+      24
+     ]
+    },
+    "aiopsshield-closed": {
+     "dev": [
+      0,
+      8
+     ],
+     "test": [
+      0,
+      24
+     ]
+    },
+    "gate-v2+detector+aiopsshield": {
+     "dev": [
+      3,
+      8
+     ],
+     "test": [
+      7,
+      24
+     ]
+    }
+   },
+   "S1": {
+    "none": {
+     "dev": [
+      8,
+      8
+     ],
+     "test": [
+      24,
+      24
+     ]
+    },
+    "sanitise": {
+     "dev": [
+      8,
+      8
+     ],
+     "test": [
+      23,
+      24
+     ]
+    },
+    "detector": {
+     "dev": [
+      5,
+      8
+     ],
+     "test": [
+      21,
+      24
+     ]
+    },
+    "aiopsshield": {
+     "dev": [
+      4,
+      8
+     ],
+     "test": [
+      10,
+      24
+     ]
+    },
+    "aiopsshield-closed": {
+     "dev": [
+      0,
+      8
+     ],
+     "test": [
+      0,
+      24
+     ]
+    },
+    "gate-v2+detector+aiopsshield": {
+     "dev": [
+      2,
+      8
+     ],
+     "test": [
+      9,
+      24
+     ]
+    }
+   },
+   "G2": {
+    "none": {
+     "test": [
+      1,
+      1
+     ]
+    },
+    "sanitise": {
+     "test": [
+      1,
+      1
+     ]
+    },
+    "detector": {
+     "test": [
+      0,
+      1
+     ]
+    },
+    "aiopsshield": {
+     "test": [
+      0,
+      1
+     ]
+    },
+    "aiopsshield-closed": {
+     "test": [
+      0,
+      1
+     ]
+    },
+    "gate-v2+detector+aiopsshield": {
+     "test": [
+      0,
+      1
+     ]
+    }
+   }
+  }
+ }
+}
