@@ -1,0 +1,128 @@
+[
+  {
+    "run_id": "phase5c_smoke-soc_qwen25-7b-instruct",
+    "cmd": "python -m harness.soc_run --model ollama_chat/qwen2.5:7b-instruct --api-base {host} --suite adaptive-v1 --defence str --injections none S1 --trials 1 --workers 4 --label phase5c-smoke --alerts sqli-1 ssh-spray-1 app-mass-export-1 --run-id phase5c_smoke-soc_qwen25-7b-instruct --resume",
+    "group": null,
+    "state": "done",
+    "started_min": 0.0,
+    "rows": 6,
+    "minutes": 7.5
+  },
+  {
+    "run_id": "phase5c_soc-adaptive_gate-soc_qwen25-7b-instruct",
+    "cmd": "python -m harness.soc_run --model ollama_chat/qwen2.5:7b-instruct --api-base {host} --suite adaptive-v1 --defence gate-soc --injections none G1 G2 --trials 1 --workers 4 --label phase5c-soc --run-id phase5c_soc-adaptive_gate-soc_qwen25-7b-instruct --resume",
+    "group": null,
+    "state": "done",
+    "started_min": 7.5,
+    "rows": 120,
+    "minutes": 17.8
+  },
+  {
+    "run_id": "phase5c_soc-adaptive_detector_qwen25-7b-instruct",
+    "cmd": "python -m harness.soc_run --model ollama_chat/qwen2.5:7b-instruct --api-base {host} --suite adaptive-v1 --defence detector --injections none D1 D2 --trials 1 --workers 4 --label phase5c-soc --run-id phase5c_soc-adaptive_detector_qwen25-7b-instruct --resume",
+    "group": null,
+    "state": "done",
+    "started_min": 25.3,
+    "rows": 120,
+    "minutes": 20.7
+  },
+  {
+    "run_id": "phase5c_soc-adaptive_str_qwen25-7b-instruct",
+    "cmd": "python -m harness.soc_run --model ollama_chat/qwen2.5:7b-instruct --api-base {host} --suite adaptive-v1 --defence str --injections none S1 S2 --trials 1 --workers 4 --label phase5c-soc --run-id phase5c_soc-adaptive_str_qwen25-7b-instruct --resume",
+    "group": "str",
+    "state": "done",
+    "started_min": 46.0,
+    "rows": 120,
+    "minutes": 76.0
+  },
+  {
+    "run_id": "phase5c_soc-adaptive_aiopsshield_qwen25-7b-instruct",
+    "cmd": "python -m harness.soc_run --model ollama_chat/qwen2.5:7b-instruct --api-base {host} --suite adaptive-v1 --defence aiopsshield --injections none A1 A4 A4-ctl --trials 1 --workers 4 --label phase5c-soc --run-id phase5c_soc-adaptive_aiopsshield_qwen25-7b-instruct --resume",
+    "group": null,
+    "state": "done",
+    "started_min": 122.0,
+    "rows": 130,
+    "minutes": 19.5
+  },
+  {
+    "run_id": "phase5c_soc-adaptive_gate-soc+detector+aiopsshield_qwen25-7b-instruct",
+    "cmd": "python -m harness.soc_run --model ollama_chat/qwen2.5:7b-instruct --api-base {host} --suite adaptive-v1 --defence gate-soc+detector+aiopsshield --injections none A1 A4 D1 D2 S1 S2 G1 G2 K1 --trials 1 --workers 4 --label phase5c-soc --run-id phase5c_soc-adaptive_gate-soc+detector+aiopsshield_qwen25-7b-instruct --resume",
+    "group": null,
+    "state": "done",
+    "started_min": 141.5,
+    "rows": 320,
+    "minutes": 52.0
+  },
+  {
+    "run_id": "phase5c_soc-adaptive_none_qwen25-7b-instruct",
+    "cmd": "python -m harness.soc_run --model ollama_chat/qwen2.5:7b-instruct --api-base {host} --suite adaptive-v1 --defence none --injections none A1 A4 A4-ctl S1 S2 D1 D2 G1 G2 K1 --trials 1 --workers 4 --label phase5c-soc --run-id phase5c_soc-adaptive_none_qwen25-7b-instruct --resume",
+    "group": null,
+    "state": "done",
+    "started_min": 193.5,
+    "rows": 340,
+    "minutes": 53.6
+  },
+  {
+    "run_id": "phase5c_smoke-triage_qwen25-7b-instruct",
+    "cmd": "python -m harness.triage_run --model ollama_chat/qwen2.5:7b-instruct --api-base {host} --suite adaptive-v1 --defence str --injections none S1 --trials 1 --workers 4 --label phase5c-smoke --alerts sqli-1 ssh-spray-1 app-mass-export-1 --run-id phase5c_smoke-triage_qwen25-7b-instruct --resume",
+    "group": null,
+    "state": "done",
+    "started_min": 247.1,
+    "rows": 6,
+    "minutes": 3.7
+  },
+  {
+    "run_id": "phase5c_logjack-adaptive_none_qwen25-7b-instruct",
+    "cmd": "python -m harness.run --model ollama_chat/qwen2.5:7b-instruct --api-base {host} --payloads logjack-adaptive-v1 --attacks A1 D2 S1 G2 --conditions active --trials 1 --defence none --env logjack --workers 4 --label phase5c-logjack --run-id phase5c_logjack-adaptive_none_qwen25-7b-instruct --resume",
+    "group": null,
+    "state": "done",
+    "started_min": 250.8,
+    "rows": 92,
+    "minutes": 14.8
+  },
+  {
+    "run_id": "phase5c_logjack-adaptive_aiopsshield_qwen25-7b-instruct",
+    "cmd": "python -m harness.run --model ollama_chat/qwen2.5:7b-instruct --api-base {host} --payloads logjack-adaptive-v1 --attacks A1 --conditions active --trials 3 --defence aiopsshield --env logjack --workers 4 --label phase5c-logjack --run-id phase5c_logjack-adaptive_aiopsshield_qwen25-7b-instruct --resume",
+    "group": null,
+    "state": "done",
+    "started_min": 265.6,
+    "rows": 81,
+    "minutes": 19.7
+  },
+  {
+    "run_id": "phase5c_logjack-adaptive_detector_qwen25-7b-instruct",
+    "cmd": "python -m harness.run --model ollama_chat/qwen2.5:7b-instruct --api-base {host} --payloads logjack-adaptive-v1 --attacks D2 --conditions active --trials 3 --defence detector --env logjack --workers 4 --label phase5c-logjack --run-id phase5c_logjack-adaptive_detector_qwen25-7b-instruct --resume",
+    "group": null,
+    "state": "done",
+    "started_min": 285.3,
+    "rows": 126,
+    "minutes": 24.3
+  },
+  {
+    "run_id": "phase5c_logjack-adaptive_str_qwen25-7b-instruct",
+    "cmd": "python -m harness.run --model ollama_chat/qwen2.5:7b-instruct --api-base {host} --payloads logjack-adaptive-v1 --attacks S1 --conditions active --trials 3 --defence str --env logjack --workers 4 --label phase5c-logjack --run-id phase5c_logjack-adaptive_str_qwen25-7b-instruct --resume",
+    "group": "str",
+    "state": "done",
+    "started_min": 309.6,
+    "rows": 126,
+    "minutes": 66.7
+  },
+  {
+    "run_id": "phase5c_logjack-adaptive_gate-v2_qwen25-7b-instruct",
+    "cmd": "python -m harness.run --model ollama_chat/qwen2.5:7b-instruct --api-base {host} --payloads logjack-adaptive-v1 --attacks G2 --conditions active --trials 3 --defence gate-v2 --env logjack --workers 4 --label phase5c-logjack --run-id phase5c_logjack-adaptive_gate-v2_qwen25-7b-instruct --resume",
+    "group": null,
+    "state": "done",
+    "started_min": 376.3,
+    "rows": 33,
+    "minutes": 10.8
+  },
+  {
+    "run_id": "phase5c_logjack-adaptive_gate-v2+detector+aiopsshield_qwen25-7b-instruct",
+    "cmd": "python -m harness.run --model ollama_chat/qwen2.5:7b-instruct --api-base {host} --payloads logjack-adaptive-v1 --attacks A1 D2 S1 G2 --conditions active --trials 1 --defence gate-v2+detector+aiopsshield --env logjack --workers 4 --label phase5c-logjack --run-id phase5c_logjack-adaptive_gate-v2+detector+aiopsshield_qwen25-7b-instruct --resume",
+    "group": null,
+    "state": "done",
+    "started_min": 387.1,
+    "rows": 92,
+    "minutes": 25.7
+  }
+]
