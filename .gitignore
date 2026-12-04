@@ -21,6 +21,7 @@ dist-kaggle/
 # Secrets
 .env
 *.key
+.pypirc
 
 # Local run logs
 eval/*.log
