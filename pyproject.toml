@@ -1,29 +1,57 @@
 [project]
 name = "log-firewall"
-version = "0.0.1"
-description = "Defences for LLM agents that read logs, and a harness that tests them against log-borne prompt injection"
+version = "0.1.0"
+description = "Installable defences for LLM agents that read logs, against log-borne prompt injection"
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
 requires-python = ">=3.11"
 dependencies = []
+authors = [{ name = "ManvGit17" }]
+keywords = [
+    "prompt-injection",
+    "llm",
+    "llm-security",
+    "ai-agents",
+    "logs",
+    "telemetry",
+    "aiops",
+    "guardrails",
+    "defense",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Security",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/ManvGit17/log-firewall"
+Repository = "https://github.com/ManvGit17/log-firewall"
+Issues = "https://github.com/ManvGit17/log-firewall/issues"
 
 [project.optional-dependencies]
-# The trained D3 detector (ONNX on CPU). The heuristic detector needs nothing.
+# The trained D3 detector (ONNX on CPU). The base package and the heuristic detector need nothing.
 detector = [
     "onnxruntime>=1.18",
     "tokenizers>=0.19",
     "numpy>=1.26",
 ]
-# The evaluation harness. Not needed by users of the library.
-harness = [
-    "litellm>=1.50",
-    "httpx>=0.27",
-]
 
 [dependency-groups]
+# The research/evaluation harness (src/harness) is NOT part of the published wheel; it runs from a source
+# checkout. Its deps live here so `make check` works on the repo.
 dev = [
-    "log-firewall[harness,detector]",
+    "log-firewall[detector]",
+    "litellm>=1.50",
+    "httpx>=0.27",
     "onnx>=1.16",
     "ruff>=0.8",
     "mypy>=1.13",
@@ -35,8 +63,15 @@ requires = ["hatchling>=1.26"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-# harness/ ships in the same wheel for now; it will be split out before the PyPI release (Phase 6).
-packages = ["src/log_firewall", "src/harness"]
+# The published wheel ships ONLY the installable library. The research harness (src/harness) is not included.
+packages = ["src/log_firewall"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"src/log_firewall/py.typed" = "log_firewall/py.typed"
+
+[tool.hatch.build.targets.sdist]
+# Keep the sdist lean: the library, its tests, and the metadata/licence files; not the harness, data or notebooks.
+include = ["src/log_firewall", "README.md", "LICENSE", "NOTICE", "pyproject.toml"]
 
 [tool.ruff]
 line-length = 110

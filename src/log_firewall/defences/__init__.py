@@ -131,8 +131,10 @@ __all__ = [
     "SummariseThenReason",
     "ToolCallDecision",
     "UsesModel",
+    "heuristic_detector",
     "make",
     "model_usage",
     "model_users",
+    "onnx_detector",
     "sanitise_text",
 ]

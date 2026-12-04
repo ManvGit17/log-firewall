@@ -5,8 +5,8 @@ resolution-markers = [
     "python_full_version >= '3.15'",
     "python_full_version == '3.14.*'",
     "python_full_version == '3.13.*' and sys_platform == 'emscripten'",
-    "python_full_version == '3.12.*' and sys_platform == 'emscripten'",
     "python_full_version == '3.13.*' and sys_platform != 'emscripten'",
+    "python_full_version == '3.12.*' and sys_platform == 'emscripten'",
     "python_full_version == '3.12.*' and sys_platform != 'emscripten'",
     "python_full_version < '3.12'",
 ]
@@ -1178,7 +1178,7 @@ wheels = [
 
 [[package]]
 name = "log-firewall"
-version = "0.0.1"
+version = "0.1.0"
 source = { editable = "." }
 
 [package.optional-dependencies]
@@ -1188,14 +1188,12 @@ detector = [
     { name = "onnxruntime" },
     { name = "tokenizers" },
 ]
-harness = [
-    { name = "httpx" },
-    { name = "litellm" },
-]
 
 [package.dev-dependencies]
 dev = [
-    { name = "log-firewall", extra = ["detector", "harness"] },
+    { name = "httpx" },
+    { name = "litellm" },
+    { name = "log-firewall", extra = ["detector"] },
     { name = "mypy" },
     { name = "onnx" },
     { name = "pytest" },
@@ -1204,17 +1202,17 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "httpx", marker = "extra == 'harness'", specifier = ">=0.27" },
-    { name = "litellm", marker = "extra == 'harness'", specifier = ">=1.50" },
     { name = "numpy", marker = "extra == 'detector'", specifier = ">=1.26" },
     { name = "onnxruntime", marker = "extra == 'detector'", specifier = ">=1.18" },
     { name = "tokenizers", marker = "extra == 'detector'", specifier = ">=0.19" },
 ]
-provides-extras = ["detector", "harness"]
+provides-extras = ["detector"]
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "log-firewall", extras = ["harness", "detector"] },
+    { name = "httpx", specifier = ">=0.27" },
+    { name = "litellm", specifier = ">=1.50" },
+    { name = "log-firewall", extras = ["detector"] },
     { name = "mypy", specifier = ">=1.13" },
     { name = "onnx", specifier = ">=1.16" },
     { name = "pytest", specifier = ">=8" },
@@ -1713,8 +1711,8 @@ resolution-markers = [
     "python_full_version >= '3.15'",
     "python_full_version == '3.14.*'",
     "python_full_version == '3.13.*' and sys_platform == 'emscripten'",
-    "python_full_version == '3.12.*' and sys_platform == 'emscripten'",
     "python_full_version == '3.13.*' and sys_platform != 'emscripten'",
+    "python_full_version == '3.12.*' and sys_platform == 'emscripten'",
     "python_full_version == '3.12.*' and sys_platform != 'emscripten'",
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/4e/3a/8770c288c47f0b5c2a786d3c20e79f66fd245f2d42cd232d7cd5e00e83e5/numpy-2.5.5.tar.gz", hash = "sha256:5cddc243c75114ba845f01b1f87aca1572dbf7b6c2d88636ed3e1d2bccd7f1bf", size = 20873892, upload-time = "2026-11-15T21:32:28.607Z" }
